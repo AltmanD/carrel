@@ -221,6 +221,9 @@
                   <div class="cmp-row-meta">{% if p.page %}<a class="pgref" href="#pdf" data-page="{{ p.page }}" title="查看原文第 {{ p.page }} 页">{{ icon('file-text') }}{{ p.page }}{% if p.pages and p.pages[-1] != p.page %}–{{ p.pages[-1] }}{% endif %} 页 {{ icon('arrow-up-right') }}</a>{% endif %}{% if p.untranslated %}<span class="cmp-missing">未翻译</span>{% endif %}</div>
                 {% if p.type == 'formula' %}
                     <div class="formula-line {{ 'review' if p.needs_review }}" data-math-display id="{{ p.id }}">{{ p.text }}</div>
+                {% elif p.type == 'title' %}
+                    <div class="cmp-src">{{ p.source }}</div>
+                    <h3 class="trans-subheading cmp-dst {{ 'review' if p.needs_review }}" id="{{ p.id }}">{{ p.text }}</h3>
                 {% elif p.type in ('caption', 'table', 'figure') %}
                     <p class="caption-line cmp-src" id="src-{{ p.id }}">{{ p.source }}</p>
                     {% if not p.untranslated %}<p class="caption-line cmp-dst {{ 'review' if p.needs_review }}" id="{{ p.id }}">{{ p.text }}</p>{% endif %}

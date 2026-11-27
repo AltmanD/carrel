@@ -3,7 +3,7 @@
   if (!root) return;
   const labels = { queued: '等待处理', parsing: '解析', structuring: '整理', translating: '翻译',
     classifying: '分类', relating: '关联', retry_wait: '等待重试', finalizing: '整理全库关系',
-    completed: '处理完成', running: '处理中', succeeded: '完成', failed: '失败', partial: '翻译待补全',
+    completed: '处理完成', running: '处理中', succeeded: '完成', failed: '失败', partial: '部分完成',
     ready_with_warning: '关联待补全', ready: '可阅读' };
   const element = (tag, text, cls) => {
     const node = document.createElement(tag);

@@ -38,6 +38,91 @@ def test_roman_numbered_intro_is_not_an_appendix():
     assert selected_section({'kind': 'appendix', 'title': 'Appendix'}, 'all')
 
 
+@pytest.mark.parametrize('kind', ['background', 'related_work', 'discussion', 'limitations'])
+def test_full_translation_includes_main_text_beyond_summary_scope(kind):
+    from carrel.profile import selected_section
+    section = {'kind': kind, 'title': kind}
+    assert selected_section(section, 'core', translation=True)
+    assert not selected_section(section, 'key', translation=True)
+    assert not selected_section(section, 'core')
+
+
+@pytest.mark.parametrize('kind,title', [
+    ('references', 'References'), ('acknowledgments', 'Acknowledgments'),
+    ('appendix', 'Appendix'), ('unknown', 'Supplementary Materials'),
+    ('unknown', 'Front matter'), ('unknown', 'Table of contents'),
+])
+def test_full_translation_excludes_non_body_sections(kind, title):
+    from carrel.profile import selected_section
+    assert not selected_section({'kind': kind, 'title': title}, 'core', translation=True)
+
+
+def test_full_translation_uses_section_sequence_to_exclude_appendix_children():
+    from carrel.profile import selected_section
+
+    sections = [
+        {'kind': 'introduction', 'title': 'I. INTRODUCTION', 'block_ids': ['a']},
+        {'kind': 'related_work', 'title': '2 Related Work', 'block_ids': ['b']},
+        {'kind': 'references', 'title': 'References', 'block_ids': ['c']},
+        {'kind': 'limitations', 'title': 'Limitations', 'block_ids': ['d']},
+        {'kind': 'unknown', 'title': 'A. Data', 'block_ids': ['e']},
+        {'kind': 'results', 'title': 'B. Evaluation', 'block_ids': ['f']},
+        {'kind': 'method', 'title': '3. A nested numbered heading', 'block_ids': ['g']},
+    ]
+    selected = [s['title'] for s in sections if selected_section(s, 'core', translation=True, sections=sections)]
+    assert selected == ['I. INTRODUCTION', '2 Related Work', 'Limitations']
+    assert selected_section(sections[-1], 'all', translation=True, sections=sections)
+    sections.insert(4, {'kind': 'appendix', 'title': 'Appendix', 'block_ids': ['h']})
+    assert not selected_section(sections[-1], 'core', translation=True, sections=sections)
+
+
+def test_full_retry_only_fills_missing_body_translations(pipeline_factory, sample_pdf, db):
+    from tests.conftest import FakeParser, sample_content_list
+
+    content = sample_content_list()
+    for before, heading, text, page in (
+        ('3 Method', '2 Preliminaries and Related Work',
+         'Earlier models establish the background for the new architecture.', 1),
+        ('5 Conclusion', '5 Discussion',
+         'The results suggest further improvements to the proposed architecture.', 2),
+    ):
+        index = next(i for i, item in enumerate(content) if item.get('text') == before)
+        content[index:index] = [
+            {'type': 'title', 'text': heading, 'text_level': 1, 'page_idx': page},
+            {'type': 'text', 'text': text, 'page_idx': page},
+        ]
+    backend = FakeBackend()
+    parser = FakeParser(content)
+    pipeline = pipeline_factory(backend=backend, parser=parser)
+    pid = pipeline.process(str(sample_pdf), profile='full')
+    base = paper_dir(pipeline.data_dir, pid)
+    for key in ('background', 'discussion'):
+        assert not (base / 'modules' / f'{key}.json').exists()
+        assert read_json(base / 'translation' / f'{key}.json')['translations']
+        (base / 'translation' / f'{key}.json').unlink()
+    assert 'translated' in missing_capabilities(PRESETS['full'], paper_coverage(base))
+    summary = (base / 'summary.json').read_bytes()
+    preserved = {p.name: p.read_bytes() for p in (base / 'translation').glob('*.json')}
+    before = len(backend.calls)
+    totals = []
+
+    def progress(event):
+        if event.stage == 'structuring' and (base / 'progress_meta.json').exists():
+            totals.append(read_json(base / 'progress_meta.json')['translations_total'])
+
+    pipeline.process(str(sample_pdf), profile='full', progress=progress)
+    calls = [call['task'] for call in backend.calls[before:]]
+    assert calls.count('translate') == 2
+    assert not {'extract', 'summarize', 'classify', 'assess'} & set(calls)
+    assert parser.calls == 1
+    assert (base / 'summary.json').read_bytes() == summary
+    assert all((base / 'translation' / name).read_bytes() == data for name, data in preserved.items())
+    assert read_json(base / 'progress_meta.json')['translations_total'] == 7
+    assert totals and all(total == 7 for total in totals)
+    assert not missing_capabilities(PRESETS['full'], paper_coverage(base))
+    assert db.get_paper(pid)['status'] == 'ready'
+
+
 def test_skim_upgrade_reuses_paid_artifacts_and_never_downgrades(pipeline_factory, sample_pdf, db):
     backend = FakeBackend()
     pipeline = pipeline_factory(backend=backend)

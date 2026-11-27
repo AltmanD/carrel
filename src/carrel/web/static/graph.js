@@ -1445,7 +1445,7 @@
     }
 
     statusLabel(status) {
-      return { ready: '可阅读', ready_with_warning: '关联待补全', partial: '翻译待补全' }[status] || status || '';
+      return { ready: '可阅读', ready_with_warning: '关联待补全', partial: '部分完成' }[status] || status || '';
     }
 
     edgeKind(edge) {

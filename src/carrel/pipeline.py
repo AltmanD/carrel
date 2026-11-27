@@ -48,6 +48,7 @@ from carrel.parse import (
     ParseUnavailable,
 )
 from carrel.relate import OpenAlexClient, RelationCollector, SciverseClient, link_to_library
+from carrel.parse.base import attach_cross_page_sources, page_count
 from carrel.store.db import Database
 from carrel.store.paths import (
     atomic_write_json,
@@ -67,6 +68,7 @@ from carrel.structure import (
 )
 from carrel.translate import Glossary, TermReviewer, Translator, build_glossary
 from carrel.translate.translator import SKIP_TYPES
+from carrel.translate.selection import translation_jobs, reusable_translation
 from carrel.titles import ensure_title
 
 STAGE_ORDER = ("parsing", "structuring", "translating", "classifying", "relating")
@@ -430,6 +432,13 @@ class Pipeline:
             doc = self.parser.parse(
                 pdf_path, out_dir=base / "parse_raw", data_id=paper_id, progress=on_progress
             )
+        # Recover page membership for saved parses too, without buying another
+        # parse or invalidating translations of the unchanged source text.
+        for layout_path in sorted((base / 'parse_raw' / 'extracted').rglob('layout.json')):
+            layout = read_json(layout_path, {})
+            if isinstance(layout, dict):
+                attach_cross_page_sources(doc.blocks, layout)
+        doc.pages = max(doc.pages, page_count(doc.blocks))
         meta.parse_backend = doc.backend
         meta.parse_quality = doc.quality
         meta.updated_at = _now()
@@ -518,8 +527,8 @@ class Pipeline:
         # Progress manifest: the UI polls against these totals so "翻译 7/13"
         # counts the same sections this run actually intends to process.
         translate_total = sum(
-            1 for section, _ in jobs
-            if ctx.profile.translate and selected_section(section, ctx.profile.extract, translation=True)
+            1 for section, _ in all_jobs
+            if ctx.profile.translate and selected_section(section, ctx.profile.extract, translation=True, sections=sections)
         )
         atomic_write_json(base / "progress_meta.json", {
             "modules_total": len(jobs),
@@ -782,28 +791,7 @@ class Pipeline:
 
         # Build the module job list first so keys are assigned deterministically
         # regardless of thread completion order.
-        jobs: list[tuple[str, str, str, list[dict[str, Any]]]] = []
-        used_keys: set[str] = set()
-        for section in sections:
-            kind = section["kind"]
-            title = section.get("title") or ""
-            if not selected_section(section, 'all', translation=True):
-                continue
-            blocks = [
-                {"id": b.id, "text": b.text, "type": b.type}
-                for b in (by_id[i] for i in section["block_ids"] if i in by_id)
-            ]
-            if not blocks:
-                continue
-            key = kind
-            suffix = 2
-            while key in used_keys:
-                key = f"{kind}-{suffix}"
-                suffix += 1
-            used_keys.add(key)
-            if not selected_section(section, ctx.profile.extract, translation=True):
-                continue
-            jobs.append((key, kind, title, blocks))
+        jobs = translation_jobs(sections, by_id, ctx.profile.extract)
 
         progress_meta = read_json(base / "progress_meta.json", {}) or {}
         progress_meta["translations_total"] = len(jobs)
@@ -822,12 +810,7 @@ class Pipeline:
             for job in jobs:
                 key, kind, title, blocks = job
                 saved = read_json(base / "translation" / f"{key}.json", None)
-                if (isinstance(saved, dict)
-                        and saved.get("doc_fingerprint") == fingerprint
-                        and str(saved.get("title") or "").strip() == title.strip()
-                        and isinstance(saved.get("translations"), dict)
-                        and all(saved["translations"].get(b["id"]) for b in blocks
-                                if b.get("type") not in SKIP_TYPES)):
+                if reusable_translation(saved, title, blocks, fingerprint):
                     tables[key] = dict(saved["translations"])
                     reused_keys.append(key)
                 else:
@@ -843,12 +826,21 @@ class Pipeline:
             checkpoint_path = base / "translation" / "_checkpoints" / f"{key}.json"
             saved = None if ctx.force else read_json(checkpoint_path, None)
             merged: dict[str, str] = {}
+            # A partially saved chapter may already contain paid translations.
+            # Fill its holes instead of buying those blocks again.
+            prior = None if ctx.force else read_json(base / "translation" / f"{key}.json", None)
+            if (isinstance(prior, dict) and prior.get("doc_fingerprint") == fingerprint
+                    and str(prior.get("title") or "").strip() == title.strip()
+                    and isinstance(prior.get("translations"), dict)):
+                ids = {b["id"] for b in blocks}
+                merged = {bid: text for bid, text in prior["translations"].items()
+                          if bid in ids and isinstance(text, str) and text.strip()}
             if (isinstance(saved, dict) and saved.get("doc_fingerprint") == fingerprint
                     and saved.get("title") == title
                     and saved.get("block_ids") == [b["id"] for b in blocks]
                     and isinstance(saved.get("translations"), dict)):
-                merged = {bid: text for bid, text in saved["translations"].items()
-                          if isinstance(text, str) and text.strip()}
+                merged.update({bid: text for bid, text in saved["translations"].items()
+                               if isinstance(text, str) and text.strip()})
             task_settings = getattr(self.backend, "task_settings", self.config.model.for_task)
             ceiling = task_settings("translate")[2]
             limit = min(MAX_TRANSLATE_CHARS, max(1000, ceiling // 2))

@@ -328,6 +328,28 @@ def cmd_titles(args) -> int:
         return 2
 
 
+def cmd_translations(args) -> int:
+    import json
+    import sqlite3
+    from carrel.config import data_directory
+    from carrel.translation_repair import audit_library, repair_library
+
+    try:
+        if args.resume and not args.repair:
+            raise ValueError("--resume 需要同时指定 --repair")
+        if args.repair:
+            config = load_config(data_dir=args.data_dir, config_file=args.config)
+            result = repair_library(config, paper_ids=args.paper, resume=args.resume, workers=args.workers)
+        else:
+            result = audit_library(data_directory(args.data_dir), args.paper)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        counts = result.get("counts", {})
+        return 2 if any(counts.get(status) for status in ("failed", "partial", "conflict", "review")) else 0
+    except (ValueError, OSError, sqlite3.Error) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="carrel", description="Personal paper reading desk")
     parser.add_argument("--data-dir", default=None, help="knowledge base directory")
@@ -386,6 +408,13 @@ def main(argv: list[str] | None = None) -> int:
     p_titles.add_argument('--repair', action='store_true', help='back up and repair invalid model titles (stop server first)')
     p_titles.add_argument('--resume', help='resume from a previous title backup directory')
     p_titles.set_defaults(func=cmd_titles)
+
+    p_translations = sub.add_parser('translations', help='audit or fill missing translations in an existing library')
+    p_translations.add_argument('--paper', action='append', default=[], help='restrict to a paper ID; repeatable')
+    p_translations.add_argument('--repair', action='store_true', help='back up and fill missing chapters (stop server first)')
+    p_translations.add_argument('--resume', help='resume from a translation repair backup directory')
+    p_translations.add_argument('--workers', type=int, default=3, help='parallel papers, 1..8 (default: 3)')
+    p_translations.set_defaults(func=cmd_translations)
 
     args = parser.parse_args(argv)
     return args.func(args)

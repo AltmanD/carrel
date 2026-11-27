@@ -98,7 +98,7 @@ def _compute_coverage(base, fp):
         expected = [s for s in sections if selected_section(s, scope) and s.get('block_ids')]
         if expected and modules and all(extracted(s) for s in expected):
             result.add('extract_' + scope)
-        expected = [s for s in sections if selected_section(s, scope, translation=True) and s.get('block_ids')]
+        expected = [s for s in sections if selected_section(s, scope, translation=True, sections=sections) and s.get('block_ids')]
         if expected and all(has_translation(s) for s in expected):
             result.add('translated_' + scope)
     # Scoped capabilities disambiguate partial/key translation on upgrade.

@@ -100,6 +100,32 @@ class TestHappyPath:
 
 
 class TestIdempotency:
+    def test_retry_recovers_cross_page_metadata_without_rebuying_artifacts(self, pipeline_factory, tmp_path, db):
+        from carrel.models import DocModel
+        from carrel.store.paths import atomic_write_json
+
+        pipeline = pipeline_factory()
+        pid = run(pipeline, tmp_path)
+        base = paper_dir(db.path.parent, pid)
+        saved = read_json(base / 'doc.json')
+        block = next(b for b in saved['blocks'] if b['type'] == 'text' and len(b['text']) > 100)
+        first, tail = block['text'][:70], block['text'][70:]
+        atomic_write_json(base / 'parse_raw/extracted/layout.json', {
+            'pdf_info': [{'page_idx': block['page'] - 1, 'para_blocks': [{'lines': [
+                {'spans': [{'content': first}, {'content': tail, 'cross_page': True}]},
+            ]}]}],
+        })
+        translations = {p.name: p.read_bytes() for p in (base / 'translation').glob('*.json')}
+        before = len(pipeline.backend.calls)
+        db.set_status(pid, 'partial')
+        run(pipeline, tmp_path)
+        repaired = read_json(base / 'doc.json')
+        assert next(b for b in repaired['blocks'] if b['id'] == block['id'])['pages'] == [block['page'], block['page'] + 1]
+        assert DocModel.from_dict(repaired).fingerprint() == DocModel.from_dict(saved).fingerprint()
+        assert pipeline.parser.calls == 1
+        assert len(pipeline.backend.calls) == before
+        assert all((base / 'translation' / name).read_bytes() == content for name, content in translations.items())
+
     def test_reimport_does_not_rerun(self, pipeline_factory, tmp_path, db):
         pipeline = pipeline_factory()
         pid = run(pipeline, tmp_path)

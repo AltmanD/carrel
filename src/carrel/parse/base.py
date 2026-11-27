@@ -213,4 +213,41 @@ def _block_text(item: dict[str, Any]) -> str:
 
 
 def page_count(blocks: list[Block]) -> int:
-    return max((b.page for b in blocks), default=0)
+    return max((page for b in blocks for page in (b.pages or [b.page])), default=0)
+
+
+def attach_cross_page_sources(blocks: list[Block], layout: dict[str, Any]) -> int:
+    """Recover page membership from MinerU's explicit cross-page spans.
+
+    MinerU joins continued paragraphs into the preceding page's content item
+    and leaves an empty item on the next page. Text and block IDs stay intact.
+    Layout is optional; ambiguous matches retain their original page.
+    """
+    def normalized(text):
+        return re.sub(r'\W+', '', clean_text(text)).casefold()
+
+    updated = 0
+    for page in layout.get('pdf_info', []):
+        number = int(page.get('page_idx', 0)) + 1
+        for paragraph in page.get('para_blocks', []):
+            local, continued = [], []
+            for line in paragraph.get('lines', []):
+                for span in line.get('spans', []):
+                    content = span.get('content')
+                    if not isinstance(content, str):
+                        continue
+                    (continued if span.get('cross_page') else local).append(content)
+            if not local or not continued:
+                continue
+            prefix, suffix = normalized(' '.join(local)), normalized(' '.join(continued))
+            if len(prefix) < 30 or len(suffix) < 20:
+                continue
+            matches = [b for b in blocks if b.page == number
+                       and normalized(b.text).startswith(prefix)
+                       and normalized(b.text).endswith(suffix)]
+            if len(matches) != 1:
+                continue
+            block = matches[0]
+            block.pages = sorted(set((block.pages or [block.page]) + [number + 1]))
+            updated += 1
+    return updated

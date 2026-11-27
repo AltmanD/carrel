@@ -48,7 +48,7 @@ SECTION_KINDS: tuple[str, ...] = (
     "unknown",
 )
 
-# Sections worth translating under the default "core" scope.
+# Sections selected for core summary extraction; full translation covers all main text.
 CORE_SECTIONS: tuple[str, ...] = (
     "abstract",
     "introduction",
@@ -67,6 +67,7 @@ class Block:
     text: str
     bbox: list[float] | None = None
     level: int | None = None
+    pages: list[int] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -99,6 +100,7 @@ class DocModel:
                 id=str(b.get("id", "")), page=int(b.get("page", 0) or 0),
                 type=b.get("type", "text"), text=str(b.get("text", "")),
                 bbox=b.get("bbox"), level=b.get("level"),
+                pages=list(b.get("pages") or []),
             )
             for b in data.get("blocks") or [] if isinstance(b, dict)
         ]

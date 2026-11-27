@@ -83,28 +83,66 @@ class TestPages:
             {"id": "pair-b", "type": "text", "text": "Second source sentence.", "page": 2},
             {"id": "pair-c", "type": "text", "text": "Third source sentence.", "page": 2},
             {"id": "pair-orphan", "type": "figure", "text": "[figure]", "page": 2},
+            {"id": "pair-missing", "type": "text", "text": "Untranslated body paragraph.", "page": 2, "pages": [2, 3]},
+            {"id": "pair-cross", "type": "text", "text": "A paragraph continued on the following page.", "page": 2, "pages": [2, 3]},
         ])
         atomic_write_json(base / "doc.json", doc)
         sections = read_json(base / "sections.json", {})
         sections["sections"].append({"title": "Pairing", "page_start": 1, "page_end": 2,
-                                     "block_ids": ["pair-a", "pair-b", "pair-c", "pair-orphan"]})
+                                     "block_ids": ["pair-a", "pair-b", "pair-c", "pair-orphan", "pair-missing", "pair-cross"]})
         atomic_write_json(base / "sections.json", sections)
         atomic_write_json(base / "translation" / "pairing.json", {
             "title": "Pairing",
-            "translations": {"pair-a": "第一句原文。", "pair-b": "第二句原文。", "pair-c": "第三句原文。"}})
+            "translations": {"pair-a": "第一句原文。", "pair-b": "第二句原文。", "pair-c": "第三句原文。", "pair-cross": "延续到下一页的段落。"}})
         page = c.get(f"/papers/{pid}").text
         # Merge consecutive blocks only within a page, so the floating reader
         # and page navigation never include the next page's translation.
         assert 'data-block-ids="pair-a" data-pages="1"' in page
         assert 'data-block-ids="pair-b pair-c" data-pages="2"' in page
         assert 'data-pages="1 2"' not in page
+        assert 'data-block-ids="pair-cross" data-pages="2 3"' in page
+        assert 'data-block-ids="pair-missing" data-pages="2 3"' in page
         # The source column keeps the English; the translation column the Chinese.
         assert "First source sentence." in page and "第二句原文。" in page
         assert 'class="cmp-src"' in page
         # A structure block without a translation keeps its original and is
         # marked instead of silently disappearing.
         assert '[figure]' in page
+        assert 'Untranslated body paragraph.' in page and '此段尚未翻译' in page
         assert "untranslated" in page
+
+    def test_reading_pane_preserves_cross_page_paragraph_and_subheadings(self, client):
+        from carrel.store.paths import atomic_write_json
+
+        c, pid, cfg = client
+        base = paper_dir(cfg.data_dir, pid)
+        doc = read_json(base / "doc.json", {})
+        doc["blocks"].extend([
+            {"id": "cross-a", "type": "text", "text": "Only on page two.", "page": 2},
+            {"id": "cross-b", "type": "text", "text": "Continues onto page three.", "page": 2, "pages": [2, 3]},
+            {"id": "cross-heading", "type": "title", "text": "2.1 Related work", "page": 3},
+            {"id": "cross-c", "type": "text", "text": "Only on page three.", "page": 3},
+            {"id": "cross-missing", "type": "text", "text": "Missing continuation.", "page": 3, "pages": [3, 4]},
+        ])
+        atomic_write_json(base / "doc.json", doc)
+        sections = read_json(base / "sections.json", {})
+        sections["sections"].append({
+            "title": "Cross-page", "page_start": 2, "page_end": 4,
+            "block_ids": ["cross-a", "cross-b", "cross-heading", "cross-c", "cross-missing"],
+        })
+        atomic_write_json(base / "sections.json", sections)
+        atomic_write_json(base / "translation" / "cross-page.json", {
+            "title": "Cross-page", "translations": {
+                "cross-a": "只在第二页。", "cross-b": "延续至第三页。",
+                "cross-heading": "2.1 相关工作", "cross-c": "只在第三页。",
+            },
+        })
+        page = c.get(f"/papers/{pid}").text
+        assert 'data-block-ids="cross-a" data-pages="2"' in page
+        assert 'data-block-ids="cross-b" data-pages="2 3"' in page
+        assert 'data-block-ids="cross-c" data-pages="3"' in page
+        assert 'data-block-ids="cross-missing" data-pages="3 4"' in page
+        assert 'id="cross-heading">2.1 相关工作</h3>' in page
 
     def test_reading_pane_lists_untranslated_sections(self, client):
         c, pid, _ = client

@@ -75,6 +75,7 @@
 .reader:not([data-reader-source='true']) .cmp-row:not(.untranslated) .cmp-src { display: none; }
 .cmp-row .trans-para, .cmp-row .caption-line.cmp-dst { margin: 0; font-size: 15px; line-height: 1.95; color: var(--fg); }
 .cmp-row .formula-line { margin: 0; }
+.cmp-row .trans-subheading { margin: 0; font-size: 15px; line-height: 1.7; font-weight: 600; }
 .cmp-row.is-current-page { background: color-mix(in srgb, var(--accent) 4%, transparent); }
 .cmp-row.is-active { background: color-mix(in srgb, var(--accent) 8%, transparent); box-shadow: inset 2px 0 var(--accent); }
 .cmp-row:focus-within { box-shadow: inset 2px 0 var(--accent); }

@@ -33,6 +33,7 @@ from carrel.parse.base import (
     ParseRemoteFailed,
     ParseUnavailable,
     blocks_from_content_list,
+    attach_cross_page_sources,
     page_count,
 )
 from carrel.parse.quality import gate
@@ -155,6 +156,10 @@ class MinerUApiParser:
         content = self._fetch_content_list(result["full_zip_url"], out_dir)
 
         blocks = blocks_from_content_list(content)
+        for layout_path in sorted((out_dir / 'extracted').rglob('layout.json')):
+            layout = read_json(layout_path, {})
+            if isinstance(layout, dict):
+                attach_cross_page_sources(blocks, layout)
         pages = page_count(blocks)
         doc = DocModel(
             backend=f"mineru_api_{self.model_version}",

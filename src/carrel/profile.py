@@ -102,7 +102,7 @@ def requires(profile: Profile) -> set[str]:
     return required
 
 
-def selected_section(section, scope, *, translation=False):
+def selected_section(section, scope, *, translation=False, sections=None):
     # Share this predicate with coverage: absence of an optional chapter is
     # different from a chapter that exists but has not been processed.
     import re
@@ -112,8 +112,31 @@ def selected_section(section, scope, *, translation=False):
         return False
     if scope != 'all' and (kind == 'appendix' or re.match(r'^(?:appendix|appendices|supplement)', title.strip(), re.I)):
         return False
+    if translation and scope != 'all' and sections is not None:
+        # Old section files may call "A. Data" unknown and "B. Results"
+        # results even though both follow References/Appendix. Use the paper
+        # sequence to distinguish them from a Roman-numbered introduction.
+        target = section_identity(section)
+        after_references = in_appendix = False
+        for candidate in sections:
+            row = candidate if isinstance(candidate, dict) else candidate.to_dict()
+            heading = row.get('title', '').strip()
+            in_appendix = in_appendix or row.get('kind') == 'appendix' or bool(
+                re.match(r'^(?:appendix|appendices|supplement)', heading, re.I))
+            if after_references and re.match(r'^[A-Z](?:\.?\s+|\.\d+\s+)', heading):
+                in_appendix = True
+            if section_identity(row) == target:
+                if in_appendix:
+                    return False
+                break
+            after_references = after_references or row.get('kind') == 'references'
     if translation and title.strip().lower() in ('front matter', 'front_matter', 'contents', 'table of contents', '目录'):
         return False
+    # Full reading translates the entire main text, even when extraction only
+    # selects core chapters for the summary. Background and discussion matter
+    # to readers and must not silently disappear from a full translation.
+    if translation and scope == 'core':
+        return True
     return scope == 'all' or kind in (KEY_SECTIONS if scope == 'key' else set(CORE_SECTIONS) | {'unknown'})
 
 

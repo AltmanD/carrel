@@ -59,10 +59,12 @@ def _authors_display(raw: Any) -> str:
 def create_app(config: AppConfig, db: Database) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app):
+        import asyncio
+        from carrel.parse.migration import repair_library_pages
+        await asyncio.to_thread(repair_library_pages, Path(config.data_dir))
         app.state.jobs.scheduler.recover()
         app.state.graphs.refresh()
         yield
-        import asyncio
         await asyncio.to_thread(app.state.jobs.scheduler.shutdown)
         await asyncio.to_thread(app.state.graphs.close)
     app = FastAPI(title="Carrel", docs_url="/api/docs", redoc_url=None, lifespan=lifespan)
@@ -76,7 +78,7 @@ def create_app(config: AppConfig, db: Database) -> FastAPI:
     )
     templates.env.globals["static_v"] = static_v
     templates.env.globals["status_labels"] = {
-        "ready": "可阅读", "ready_with_warning": "关联待补全", "partial": "翻译待补全",
+        "ready": "可阅读", "ready_with_warning": "关联待补全", "partial": "部分完成",
         "failed": "处理失败", "queued": "等待处理", "parsing": "解析中",
         "structuring": "整理中", "translating": "翻译中", "classifying": "分类中",
         "relating": "关联中", "running": "处理中", "succeeded": "已完成",
@@ -533,6 +535,10 @@ def create_app(config: AppConfig, db: Database) -> FastAPI:
                 text += part
             return text.strip(), parts_out
 
+        def _block_pages(block: dict[str, Any]) -> list[int]:
+            return sorted({page for page in [block.get("page"), *(block.get("pages") or [])]
+                           if isinstance(page, int) and page > 0})
+
         article = []
         for key, tr in sorted(translations.items(), key=_order):
             trans_map = tr.get("translations", {}) if isinstance(tr, dict) else {}
@@ -554,9 +560,10 @@ def create_app(config: AppConfig, db: Database) -> FastAPI:
                 source, src_parts = _merge(buf_src)
                 pages = []
                 for block_id in buf_ids:
-                    page = blocks_by_id.get(block_id, {}).get("page")
-                    if page and page not in pages:
-                        pages.append(page)
+                    block = blocks_by_id.get(block_id, {})
+                    for page in _block_pages(block):
+                        if page not in pages:
+                            pages.append(page)
                 paragraphs.append({
                     "id": buf_ids[0],
                     "type": "text",
@@ -583,8 +590,9 @@ def create_app(config: AppConfig, db: Database) -> FastAPI:
                 src = str(block.get("text") or "").strip()
                 dst = str(trans_map.get(bid) or "").strip()
                 if btype == "title":
-                    continue  # the section header already shows above
-                if btype in ("formula", "caption", "table", "figure"):
+                    if bid == source_ids[0]:
+                        continue  # the main section header already shows above
+                if btype in ("title", "formula", "caption", "table", "figure"):
                     # A formula keeps the source markup (KaTeX renders it once);
                     # captions and tables show their translation beside the
                     # original, and never disappear just because it is missing.
@@ -597,7 +605,7 @@ def create_app(config: AppConfig, db: Database) -> FastAPI:
                         "id": bid,
                         "type": btype,
                         "page": page,
-                        "pages": [page] if page else [],
+                        "pages": _block_pages(block),
                         "text": text,
                         "parts": [text],
                         "source": src or text,
@@ -608,15 +616,21 @@ def create_app(config: AppConfig, db: Database) -> FastAPI:
                     })
                     continue
                 if not dst:
-                    # Body blocks without a translation would turn the
-                    # comparison column into a wall of English; skip them and
-                    # let the section's coverage be visible elsewhere.
+                    if not src:
+                        continue
+                    flush()
+                    page = block.get('page')
+                    paragraphs.append({
+                        'id': bid, 'type': btype, 'page': page,
+                        'pages': _block_pages(block), 'text': '此段尚未翻译',
+                        'parts': ['此段尚未翻译'], 'source': src, 'src_parts': [src],
+                        'block_ids': [bid], 'untranslated': True, 'needs_review': bid in needs,
+                    })
                     continue
-                previous_page = blocks_by_id.get(buf_ids[-1], {}).get("page") if buf_ids else None
-                page = block.get("page")
+                previous_pages = _block_pages(blocks_by_id.get(buf_ids[-1], {})) if buf_ids else []
                 if buf and (len("".join(buf)) > 900
-                            or (page and previous_page and page != previous_page)):
-                    flush()  # A floating page must not contain text from the next page.
+                            or _block_pages(block) != previous_pages):
+                    flush()  # Keep cross-page paragraphs separate from single-page text.
                 buf.append(dst)
                 buf_src.append(src or dst)
                 buf_ids.append(bid)
