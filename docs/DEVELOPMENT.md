@@ -15,6 +15,8 @@ Carrel 使用 Python 3.11+、FastAPI/Jinja2 和本地 JavaScript/CSS。运行无
 
 Linux CI 使用 python -m playwright install --with-deps chromium 安装系统依赖。GitHub Actions 覆盖 Windows、Linux、macOS 的 Python 3.11/3.14，以及独立的 Chromium 渲染检查。测试使用临时库和模拟服务；无需 API Token。
 
+全站视觉与交互检查可运行 `python scripts/check_visual_refresh_ui.py`。脚本使用合成论文与模拟模型，检查深浅主题、桌面/平板/手机、表单、阅读联动和图谱关闭规则，截图默认保存在 `probe-out/visual-refresh/pages`。
+
 安装后运行 python scripts/check_install.py，检查 CLI 能否创建临时空库并提供页面、字体和 Worker。它也会在每个平台的 CI 中执行；独立的构建任务检查 wheel 安装后的相同行为。
 
 ## 代码结构

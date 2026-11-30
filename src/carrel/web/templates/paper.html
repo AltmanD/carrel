@@ -43,19 +43,21 @@
         · {{ paper.field or paper.discipline or '未分类' }}
       {% endif %}
     </div>
-    <h1>{{ paper.title_zh or paper.title or paper.id }}</h1>
+    <div class="paper-title-row"><h1>{{ paper.title_zh or paper.title or paper.id }}</h1>
     <details class="title-editor">
-      <summary class="dim small-text">{% if paper.title_pending %}{{ paper.title_notice }}{% else %}编辑中文标题{% endif %}</summary>
+      <summary>{% if paper.title_pending %}{{ paper.title_notice }}{% else %}{{ icon('pencil') }}<span>编辑标题</span>{% endif %}</summary>
       <form data-title-editor="{{ paper.id }}">
         <label>中文标题<input name="title_zh" value="{{ paper.title_zh }}" placeholder="填写准确的中文标题" required></label>
         <p class="dim small-text">手动保存后将保留你的标题；重新生成只处理标题。</p>
         <div class="title-editor-actions">
-          <button class="btn tiny" type="submit">保存标题</button>
+          <button class="btn tiny primary" type="submit">保存标题</button>
           {% if not paper.title_zh %}<button class="btn tiny" type="button" data-title-retry>重新生成</button>{% endif %}
         </div>
         <p class="form-error" role="status" hidden></p>
       </form>
-    </details>
+    </details></div>
+    {% if paper.title_zh and paper.title %}<p class="orig">{{ paper.title }}</p>{% endif %}
+    <div class="paper-meta detail-meta">{% if paper.year %}<span>{{ paper.year }}</span>{% endif %}{% if paper.authors_display %}<span>{{ paper.authors_display }}</span>{% endif %}<span class="status {{ paper.status }}"><span class="dot {{ paper.status }}"></span>{{ status_labels.get(paper.status, paper.status) }}</span></div>
     <div class="processing-summary">
       <span class="badge">{{ processing_profile.label }}</span>
       {% if processing_profile.extract in ('none','key') %}
@@ -66,8 +68,6 @@
       {% endif %}
       <button class="btn tiny ghost" data-upgrade="custom" data-paper="{{ paper.id }}">处理设置</button>
     </div>
-    {% if paper.title_zh and paper.title %}<p class="orig">{{ paper.title }}</p>{% endif %}
-    <div class="paper-meta detail-meta">{% if paper.year %}<span>{{ paper.year }}</span>{% endif %}{% if paper.authors_display %}<span>{{ paper.authors_display }}</span>{% endif %}<span class="status {{ paper.status }}"><span class="dot {{ paper.status }}"></span>{{ status_labels.get(paper.status, paper.status) }}</span></div>
   </div>
   <div class="detail-actions"><button class="btn organize-shortcut" data-organize>{{ icon('tags') }}分类与关键词</button>{% if paper.source_url %}<a class="icon-btn" href="{{ paper.source_url }}" target="_blank" rel="noreferrer" title="论文来源" aria-label="论文来源">{{ icon('link') }}</a>{% endif %}</div>
 </div>

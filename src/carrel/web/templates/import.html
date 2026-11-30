@@ -3,15 +3,30 @@
 {% block styles %}<link rel="stylesheet" href="/static/sync.css?v={{ static_v }}">{% endblock %}
 {% block breadcrumb %}<a href="/">论文库</a><span>/</span><span>导入论文</span>{% endblock %}
 {% block content %}
-<header class="page-head"><div><p class="eyebrow">添加到资料库</p><h1>导入论文</h1></div></header>
+<header class="page-head"><div><h1>导入论文</h1></div></header>
 {% if local_sync_enabled %}<nav class="import-modes" aria-label="导入方式"><a class="on" href="/import" aria-current="page">{{ icon('link') }}论文链接 / PDF</a><a href="/sync">{{ icon('folder-input') }}本地目录</a></nav>{% endif %}
 <div class="import-layout">
   <div class="import-box">
-    <div data-processing-picker="import" id="import-processing" aria-label="本批论文处理深度">正在读取处理深度…</div>
-    <form id="import-form"><label for="paper-input">论文链接、文本或本地 PDF 路径</label><textarea id="paper-input" name="input" rows="6" placeholder="https://arxiv.org/abs/2501.12948&#10;https://huggingface.co/papers/2610.22740" required></textarea><div class="import-actions"><label class="check"><input type="checkbox" name="force">重新处理已有论文</label><button class="btn primary" type="submit">{{ icon('arrow-down-to-line') }}开始导入</button></div></form>
+    <form id="import-form">
+      <label for="paper-input">论文链接、文本或本地 PDF 路径</label>
+      <aside class="import-sources" aria-label="支持的来源">
+        {% for glyph, label in [('file-text', 'arXiv'), ('globe', 'Hugging Face Papers'), ('link', 'PDF 链接'), ('folder', '本地 PDF')] %}
+        <div class="import-source"><span>{{ icon(glyph) }}{{ label }}</span></div>
+        {% endfor %}
+      </aside>
+      <textarea id="paper-input" name="input" rows="6" placeholder="https://arxiv.org/abs/2501.12948&#10;https://huggingface.co/papers/2610.22740" required></textarea>
+      <div data-processing-slot="source">
+        <div data-processing-picker="import" id="import-processing" aria-label="本批论文处理深度">正在读取处理深度…</div>
+      </div>
+      <div class="import-actions">
+        <label class="check"><input type="checkbox" name="force">重新处理已有论文</label>
+        <button class="btn primary" type="submit">{{ icon('arrow-down-to-line') }}开始导入</button>
+      </div>
+    </form>
     <form id="import-confirm-form" hidden aria-labelledby="import-confirm-title">
       <fieldset class="import-confirm-fields">
         <div class="import-review-head"><div><h2 id="import-confirm-title" tabindex="-1">确认导入</h2><p class="dim small-text" id="import-detected"></p></div><button class="btn ghost" type="button" data-import-back>{{ icon('arrow-left') }}<span>返回修改</span></button></div>
+        <div data-processing-slot="review"></div>
         <div class="import-review-toolbar"><label class="check"><input id="import-select-all" type="checkbox" checked>全选</label><span class="dim small-text" id="import-selected" aria-live="polite"></span></div>
         <ol class="import-review-list" id="import-candidates"></ol>
         <div class="import-actions"><label class="check"><input type="checkbox" name="force">重新处理已有论文</label><button class="btn primary" type="submit">{{ icon('check') }}<span data-import-confirm-label>确认导入</span></button></div>
@@ -19,7 +34,6 @@
     </form>
     <div id="import-progress" class="progress" role="status" aria-live="polite" hidden></div>
   </div>
-  <aside class="import-sources"><h2>支持的来源</h2><div class="import-source"><span>{{ icon('file-text') }}arXiv</span><code>https://arxiv.org/abs/2501.12948</code></div><div class="import-source"><span>{{ icon('globe') }}Hugging Face Papers</span><code>https://huggingface.co/papers/2501.12948</code></div><div class="import-source"><span>{{ icon('link') }}PDF 链接</span><code>https://example.org/paper.pdf</code></div><div class="import-source"><span>{{ icon('folder') }}本地 PDF</span><code>D:\papers\attention.pdf</code></div></aside>
 </div>
 <template id="import-candidate-template">
   <li class="import-candidate">

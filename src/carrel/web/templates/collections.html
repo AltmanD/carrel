@@ -3,7 +3,7 @@
 {% block styles %}<link rel="stylesheet" href="/static/sync.css?v={{ static_v }}">{% endblock %}
 {% block breadcrumb %}<a href="/">论文库</a><span>/</span><span>阅读集合</span>{% endblock %}
 {% block content %}
-<header class="page-head"><div><p class="eyebrow">我的阅读安排</p><h1>阅读集合</h1></div><div class="settings-row-actions"><a class="btn" href="/sync">{{ icon('folder-input') }}同步目录</a><button class="btn primary" type="button" id="collection-add">{{ icon('plus') }}新建集合</button></div></header>
+<header class="page-head"><div><h1>阅读集合</h1></div><div class="settings-row-actions"><a class="btn" href="/sync">{{ icon('folder-input') }}同步目录</a><button class="btn primary" type="button" id="collection-add">{{ icon('plus') }}新建集合</button></div></header>
 <div id="collection-list"></div>
 <script type="application/json" id="collections-data">{{ collections|tojson }}</script>
 <dialog class="edit-dialog" id="collection-dialog" aria-labelledby="collection-dialog-title"><form id="collection-form">

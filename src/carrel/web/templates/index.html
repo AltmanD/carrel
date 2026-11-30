@@ -2,7 +2,7 @@
 {% block title %}论文库 · Carrel{% endblock %}
 {% block content %}
 <header class="library-overview" aria-label="论文库总览">
-  <h1>总览 <strong>{{ total }}</strong><span>篇 Paper</span></h1>
+  <h1>论文库 <span class="heading-count">{{ total }} 篇</span></h1>
   <p class="page-meta">{{ categories|length }} 个研究方向 <span>·</span> {{ tag_total }} 个关键词</p>
 </header>
 <form id="library-search" class="library-toolbar" method="get" action="/" role="search">
@@ -81,7 +81,7 @@
     </div>
     <div class="list-end">{{ papers|length }} 篇论文</div>
     {% else %}
-    <div class="empty">{{ icon('search-x' if has_filters else 'library') }}<h2>{{ '没有匹配的论文' if has_filters else '还没有论文' }}</h2><p>{{ '当前筛选结果为 0 篇。' if has_filters else '你的下一篇阅读，从这里开始。' }}</p><a class="btn {{ 'clear-library-filters' if has_filters else 'primary' }}" href="{{ '/?facet=' + filters.facet if has_filters else '/import' }}">{{ '清除筛选' if has_filters else '导入第一篇论文' }}</a></div>
+    <div class="empty">{{ icon('search-x' if has_filters else 'library') }}<h2>{{ '没有匹配的论文' if has_filters else '还没有论文' }}</h2><p>{{ '当前筛选结果为 0 篇。' if has_filters else '暂无已收录论文。' }}</p><a class="btn {{ 'clear-library-filters' if has_filters else 'primary' }}" href="{{ '/?facet=' + filters.facet if has_filters else '/import' }}">{{ '清除筛选' if has_filters else '导入第一篇论文' }}</a></div>
     {% endif %}
   </section>
 </div>

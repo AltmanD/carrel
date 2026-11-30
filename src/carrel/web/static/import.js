@@ -10,6 +10,12 @@
   const back = confirmForm.querySelector('[data-import-back]');
   let items = [], pending = 0, submitting = false;
 
+  // One live picker follows the two existing forms; moving it preserves listeners and selection.
+  function placeProcessing(stage) {
+    const slot = document.querySelector(`[data-processing-slot="${stage}"]`);
+    slot.append(document.getElementById('import-processing'));
+  }
+
   function fitFields(root = candidates) {
     if (confirmForm.hidden) return;
     root.querySelectorAll('textarea').forEach((field) => {
@@ -111,6 +117,7 @@
       return item;
     });
     document.getElementById('import-detected').textContent = `识别到 ${items.length} 篇论文${data.duplicates ? ` · 已合并 ${data.duplicates} 个重复链接` : ''}`;
+    placeProcessing('review');
     sourceForm.hidden = true; confirmForm.hidden = false;
     layout.classList.add('is-reviewing');
     confirmForm.elements.force.checked = sourceForm.elements.force.checked;
@@ -139,6 +146,7 @@
     if (submitting || pending) return;
     if (items.some((item) => item.submitted)) area.value = items.filter((item) => !item.submitted).map((item) => item.row.querySelector('[data-import-link]').value).join('\n');
     sourceForm.elements.force.checked = confirmForm.elements.force.checked;
+    placeProcessing('source');
     confirmForm.hidden = true; sourceForm.hidden = false; progress.hidden = true;
     layout.classList.remove('is-reviewing'); area.focus();
   });

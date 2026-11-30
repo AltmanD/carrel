@@ -5,7 +5,7 @@
 {% macro edit_category(discipline, field='') -%}
 <button type="button" class="icon-btn small" data-edit-taxonomy data-discipline="{{ discipline }}" data-field="{{ field }}" aria-label="修改{{ field or discipline }}" title="修改{{ field or discipline }}">{{ icon('pencil') }}</button>
 {%- endmacro %}
-<header class="page-head"><div><p class="eyebrow">整理资料库</p><h1>分类管理</h1><p class="page-meta">{{ tree|length }} 个研究方向</p></div><a class="btn" href="#new-category">{{ icon('plus') }}新增分类</a></header>
+<header class="page-head"><div><h1>分类管理</h1><p class="page-meta">{{ tree|length }} 个研究方向</p></div><a class="btn" href="#new-category">{{ icon('plus') }}新增分类</a></header>
 <div class="tree">
   {% for top in tree %}
   <section class="branch">

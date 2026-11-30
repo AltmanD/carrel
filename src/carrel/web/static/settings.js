@@ -3,11 +3,15 @@
   const $ = id => document.getElementById(id), esc = escapeHtml;
   const labels = { title: '中文标题', preview: '论文速览', extract: '章节抽取', summarize: '全文总结', glossary: '术语表', translate: '翻译', repair: '翻译修复', term_review: '术语复核', classify: '分类与标签', curate: '标签整理（预留）', assess: '模型评估', motivation: '研究动机', motivation_tree: '动机脉络' };
   const thinking = [['', '继承默认'], ['disabled', '关闭'], ['low', '低'], ['medium', '中'], ['high', '高']];
+  // Task labels below each group describe its actual scope. Model selection
+  // inherits from the default; choosing a group resets only that group's overrides.
+  // Reading needs comprehension, translation needs fidelity, organizing needs
+  // structured output and connections need reasoning; these are implementation notes.
   const groups = [
-    { id: 'reading', title: '理解与总结', icon: 'book-open', tasks: ['title', 'preview', 'extract', 'summarize'], description: '生成中文标题、速览、章节要点和核心贡献。理解能力更强的模型通常更适合复杂论文。' },
-    { id: 'translation', title: '翻译与校对', icon: 'languages', tasks: ['glossary', 'translate', 'repair', 'term_review'], description: '生成中文译文，统一术语并修复数字、引用等错误。长论文主要在这里消耗时间与额度。' },
-    { id: 'organizing', title: '分类与评估', icon: 'tags', tasks: ['classify', 'curate', 'assess'], description: '整理分类、标签和阅读价值评估。使用较快的模型可以减少整理时的等待。' },
-    { id: 'connections', title: '动机与脉络', icon: 'git-branch', tasks: ['motivation', 'motivation_tree'], description: '提取论文动机、比较前人不足并梳理递进关系。更强的推理能力有助于区分真正相关的工作。' },
+    { id: 'reading', title: '理解与总结', icon: 'book-open', tasks: ['title', 'preview', 'extract', 'summarize'] },
+    { id: 'translation', title: '翻译与校对', icon: 'languages', tasks: ['glossary', 'translate', 'repair', 'term_review'] },
+    { id: 'organizing', title: '分类与评估', icon: 'tags', tasks: ['classify', 'curate', 'assess'] },
+    { id: 'connections', title: '动机与脉络', icon: 'git-branch', tasks: ['motivation', 'motivation_tree'] },
   ];
   let state, providers = [], dirty = false, timer, verificationRunning = false, verified = false;
   const option = (value, text, selected) => '<option value="' + esc(value) + '"' + (value === selected ? ' selected' : '') + '>' + esc(text) + '</option>';
@@ -40,7 +44,7 @@
       const untouched = values.every(v => !v);
       const common = !untouched && values.every(v => v && v.provider && !v.name && !v.thinking && !v.max_tokens && v.provider === values[0]?.provider);
       const selected = untouched ? '' : common ? values[0].provider : '__custom__';
-      return '<article class="route-group" data-route-group="' + group.id + '"><div class="route-group-heading"><i data-lucide="' + group.icon + '" class="icon" aria-hidden="true"></i><h3>' + group.title + '</h3></div><p>' + group.description + '</p><label class="sr-only" for="group-' + group.id + '">' + group.title + '使用的模型</label><select id="group-' + group.id + '" data-group-model="' + group.id + '">' + modelChoices(selected, '跟随默认 · ' + (fallback?.model || state.legacy.name)) + (selected === '__custom__' ? option('__custom__', '已逐项配置 · 保留现有分配', selected) : '') + '</select><span class="route-group-detail">' + (selected === '__custom__' ? '该组含独立设置，可在高级选项中查看。' : group.tasks.filter(t => t !== 'curate').map(t => labels[t]).join('、')) + '</span></article>';
+      return '<article class="route-group" data-route-group="' + group.id + '"><div class="route-group-heading"><i data-lucide="' + group.icon + '" class="icon" aria-hidden="true"></i><h3>' + group.title + '</h3></div><label class="sr-only" for="group-' + group.id + '">' + group.title + '使用的模型</label><select id="group-' + group.id + '" data-group-model="' + group.id + '">' + modelChoices(selected, '跟随默认 · ' + (fallback?.model || state.legacy.name)) + (selected === '__custom__' ? option('__custom__', '已逐项配置 · 保留现有分配', selected) : '') + '</select><span class="route-group-detail">' + (selected === '__custom__' ? '该组含独立设置，可在高级选项中查看。' : group.tasks.filter(t => t !== 'curate').map(t => labels[t]).join('、')) + '</span></article>';
     }).join('');
     $('route-custom-count').textContent = Object.keys(routes).length ? '（' + Object.keys(routes).length + ' 项独立分配）' : '';
     refreshIcons();

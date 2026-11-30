@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}论文关系 · Carrel{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/graph.css?v={{ static_v }}"><link rel="stylesheet" href="/static/graph-explorer.css?v={{ static_v }}">{% endblock %}
+{% block body_class %}graph-page{% endblock %}
+{% block breadcrumb %}论文关系{% endblock %}
 {% block content %}
 <section class="explorer" data-graph-explorer data-preference-key="{{ library_key|default('local') }}" data-view="graph">
   <header class="explorer-head">
@@ -50,7 +52,7 @@
     </footer>
   </div>
   <details class="explorer-message" data-processing-message hidden><summary><span class="explorer-message-icon" aria-hidden="true">!</span><span data-processing-summary></span></summary><div data-processing-details></div></details>
-  <aside class="explorer-detail" data-detail hidden aria-label="论文详情"><button class="btn tiny" data-detail-close>关闭详情</button><div data-detail-body></div></aside>
+  <aside class="explorer-detail" data-detail hidden aria-label="论文详情"><button class="icon-btn" data-detail-close title="关闭详情" aria-label="关闭详情">{{ icon('x') }}</button><div data-detail-body></div></aside>
   <noscript>请启用 JavaScript 查看论文关系图。</noscript>
 </section>
 {% endblock %}

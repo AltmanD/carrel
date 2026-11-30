@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% block title %}调用 {{ run.id }} · Carrel{% endblock %}
+{% block breadcrumb %}<a href="/settings">模型设置</a><span>/</span><span>调用记录</span>{% endblock %}
 {% block content %}
-<h1>模型调用</h1>
+<header class="page-head"><h1>模型调用</h1></header>
 <div class="crumb">{% if run.paper_id == '@library' %}<a href="/relations?view=tree">← 返回动机脉络</a>{% else %}<a href="/papers/{{ run.paper_id }}">← 返回论文</a>{% endif %}</div>
 
-<table class="help">
+<div class="run-overview"><table class="help">
   <tr><th>任务</th><td>{{ run.task }}</td></tr>
   <tr><th>模块</th><td>{{ run.module or '-' }}</td></tr>
   <tr><th>状态</th><td class="{{ 'bad' if run.status not in ('ok','retry') else '' }}">{{ run.status }}{% if not run.qa_ok %} · 需复核{% endif %}</td></tr>
@@ -15,11 +16,11 @@
   <tr><th>耗时</th><td>{{ run.duration_ms }} ms</td></tr>
   {% if run.retry_of %}<tr><th>重试自</th><td><a href="/runs/{{ run.retry_of }}">{{ run.retry_of }}</a></td></tr>{% endif %}
   {% if run.error_code %}<tr><th>错误码</th><td><code>{{ run.error_code }}</code> · <a class="text-link" href="/settings">检查模型设置</a></td></tr>{% endif %}
-</table>
+</table></div>
 
 {% if trace %}
 <details open class="panel">
-  <summary>请求（system + user，即实际发送的提示）</summary>
+  <summary>请求 · System / User</summary>
   <pre class="trace">{{ trace.request.system }}
 
 ──────
@@ -28,12 +29,12 @@
 </details>
 
 <details class="panel">
-  <summary>响应（模型返回的原文）</summary>
+  <summary>响应 · 原文</summary>
   <pre class="trace">{{ trace.response_text }}</pre>
 </details>
 
 <details class="panel">
-  <summary>响应（API 原始 JSON）</summary>
+  <summary>响应 · API JSON</summary>
   <pre class="trace">{{ trace.response | tojson(indent=2) }}</pre>
 </details>
 {% else %}

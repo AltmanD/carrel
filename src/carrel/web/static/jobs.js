@@ -15,13 +15,14 @@
       if (!response.ok) throw new Error('状态暂时不可用');
       const data = await response.json();
       const active = data.batches.filter(b => !b.finalized);
-      root.querySelector('[data-batch-caption]').textContent = active.length ? '各篇并行推进，完成的论文可立即阅读。关闭此页面不影响处理。' : '已完成的阶段会保留，服务重启后自动继续未完成的批次。';
+      // The scheduler persists progress and runs independently of this page.
+      root.querySelector('[data-batch-caption]').textContent = active.length ? '处理中' : '当前无进行中的批次';
       root.querySelector('[data-batch-total]').textContent = active.length + ' 个进行中的批次 · 最多 ' + data.workers + ' 篇并行';
       const list = root.querySelector('[data-batch-list]');
       const expanded = new Set([...list.querySelectorAll('details[open]')].map(node => node.dataset.batchId));
       list.replaceChildren();
       const visible = [...active, ...data.batches.filter(b => b.finalized).reverse().slice(0, 3)];
-      if (!visible.length) list.append(element('p', '暂无导入批次。从导入页确认论文列表后，会在这里显示整体进度。', 'dim'));
+      if (!visible.length) list.append(element('p', '暂无导入批次', 'dim'));
       visible.forEach(batch => {
         const counts = {}; batch.items.forEach(item => { counts[item.status] = (counts[item.status] || 0) + 1; });
         const done = ['succeeded', 'failed', 'partial', 'ready_with_warning'].reduce((sum, k) => sum + (counts[k] || 0), 0);

@@ -12,15 +12,15 @@
   <link rel="stylesheet" href="/static/processing.css?v={{ static_v }}">
   {% block styles %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
 <a class="skip-link" href="#main-content">跳到内容</a>
 <aside class="app-sidebar" aria-label="主导航">
-  <a class="brand" href="/" aria-label="Carrel 论文库"><span class="brand-mark">{{ icon('book-open') }}</span><span>Carrel<small>个人论文库</small></span></a>
+  <a class="brand" href="/" aria-label="Carrel 论文库"><span class="brand-mark">{{ icon('book-open') }}</span><span>Carrel</span></a>
   <nav>
     {% for url, label, glyph in [('/', '论文库', 'library'), ('/collections', '阅读集合', 'folders'), ('/categories', '分类管理', 'folder-tree'), ('/relations', '论文关系', 'network'), ('/jobs', '处理任务', 'activity'), ('/settings', '设置', 'settings-2')] %}
     {% if url != '/collections' or local_sync_enabled %}
     {% set active = request.url.path == url or (url == '/' and request.url.path.startswith('/papers/')) %}
-    <a href="{{ url }}" class="nav-link {{ 'on' if active }}" {% if active %}aria-current="page"{% endif %}>{{ icon(glyph) }}<span>{{ label }}</span></a>
+    <a href="{{ url }}" class="nav-link {{ 'on' if active }}" aria-label="{{ label }}" title="{{ label }}" {% if active %}aria-current="page"{% endif %}>{{ icon(glyph) }}<span>{{ label }}</span></a>
     {% endif %}
     {% endfor %}
   </nav>
@@ -31,9 +31,9 @@
   </div>
 </aside>
 <div class="workspace">
-  <header class="workspace-bar"><span>{% block breadcrumb %}我的资料库{% endblock %}</span><span class="workspace-wordmark">CARREL</span></header>
+  <header class="workspace-bar"><span>{% block breadcrumb %}我的资料库{% endblock %}</span></header>
   <main id="main-content" tabindex="-1">{% block content %}{% endblock %}</main>
-  <footer class="foot"><span>Carrel</span><span>我的论文，我的阅读空间</span></footer>
+  <footer class="foot"><span>Carrel</span></footer>
 </div>
 <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="false"></div>
 <script src="/static/vendor/lucide.min.js?v={{ static_v }}"></script>

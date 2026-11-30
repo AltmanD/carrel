@@ -3,7 +3,23 @@
   const e = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const scopes = ['none', 'key', 'core', 'all'];
   const flags = ['translate', 'classify', 'assess', 'motivation', 'relations'];
-  const descriptions = {indexed: '保存标题与来源', skim: '关键笔记 · 总结 · 进图', notes: '全部核心章节笔记', full: '核心章节笔记 + 翻译'};
+  const scopeNames = {none: '—', key: '关键', core: '核心', all: '全部'};
+  const options = [
+    ['translate', '中文翻译', '翻译所选范围，含术语统一与复核'],
+    ['classify', '分类与标签', '用于分类图及论文关系图'],
+    ['assess', '阅读评估', '帮助判断阅读优先级'],
+    ['motivation', '研究动机', '用于研究脉络，需要关键章节笔记'],
+    ['relations', '引用与相似论文', '不消耗模型 token；查询文献服务需要时间'],
+  ];
+  const matrixRows = [['extract', '笔记'], ['translate', '翻译'], ['classify', '分类'],
+    ['assess', '评估'], ['motivation', '动机'], ['relations', '关系']];
+
+  function capabilityCell(preset, key) {
+    const included = preset.profile[key];
+    const value = key === 'extract' ? scopeNames[included]
+      : `<span aria-label="${included ? '包含' : '不包含'}">${included ? '✓' : '—'}</span>`;
+    return `<td data-matrix-depth="${preset.id}">${value}</td>`;
+  }
   const money = v => '$' + Number(v || 0).toFixed(v > 1 ? 2 : 3);
   const costText = v => `约 ${Number(v.tokens || 0).toLocaleString()} tokens / ${money(v.usd)}`;
   async function get(url) {
@@ -23,15 +39,22 @@
     constructor(root, data, initial) {
       this.root = root; this.data = data; this.value = {...(initial || data.default)};
       root.classList.add('processing-selector');
+      // A shared matrix makes preset differences comparable without repeated card prose.
+      // These cells reflect the existing preset profiles; all selection and union rules stay below.
       root.innerHTML = `<div class="processing-heading"><strong>处理深度</strong><span class="badge" data-depth-label></span></div>
-        <div class="processing-presets" role="group" aria-label="处理深度">${data.presets.map(p => `<button type="button" data-depth="${p.id}"><strong>${p.label}</strong><span>${descriptions[p.id]}</span><small>${costText(p.estimate)}</small></button>`).join('')}</div>
+        <div class="processing-presets" role="group" aria-label="处理深度"><span class="matrix-axis" aria-hidden="true">档位</span>${data.presets.map(p => `<button type="button" data-depth="${p.id}"><strong>${e(p.label)}</strong></button>`).join('')}</div>
+        <table class="processing-matrix">
+          <caption class="sr-only">处理档位能力对比</caption>
+          <thead class="sr-only"><tr><th scope="col">能力</th>${data.presets.map(p => `<th scope="col">${e(p.label)}</th>`).join('')}</tr></thead>
+          <tbody>${matrixRows.map(([key, label]) => `<tr><th scope="row">${label}</th>${data.presets.map(p => capabilityCell(p, key)).join('')}</tr>`).join('')}</tbody>
+        </table>
         <details class="processing-advanced"><summary>调整处理内容</summary><label class="processing-scope">笔记范围 <select data-extract><option value="none">仅收录，不解析</option><option value="key">摘要、引言、结论</option><option value="core">核心章节（含方法与实验）</option><option value="all">所有章节（含附录）</option></select><small data-option-cost="extract"></small></label>
-        <div class="processing-options">${[
-          ['translate','中文翻译','翻译所选范围，含术语统一与复核'],['classify','分类与标签','用于分类图及论文关系图'],
-          ['assess','阅读评估','帮助判断阅读优先级'],['motivation','研究动机','用于研究脉络，需要关键章节笔记'],
-          ['relations','引用与相似论文','不消耗模型 token；查询文献服务需要时间']
-        ].map(([key,label,hint])=>`<label><input type="checkbox" data-option="${key}"><span><strong>${label}</strong><small>${hint}</small><small data-option-cost="${key}"></small></span></label>`).join('')}</div></details>
-        <p class="processing-impact" role="status" aria-live="polite"></p><p class="dim small-text">费用按本库历史调用估算，无记录时使用参考值；实际随篇幅、模型与重试变化。升级复用已有内容。</p>`;
+        <div class="processing-options">${options.map(([key, label, hint]) => `
+          <div class="field-group">
+            <label><input type="checkbox" data-option="${key}"><span><strong>${label}</strong><small data-option-cost="${key}"></small></span></label>
+            <details class="field-help"><summary aria-label="${label}说明">?</summary><div>${hint}</div></details>
+          </div>`).join('')}</div></details>
+        <div class="processing-impact" role="status" aria-live="polite"></div><details class="inline-help cost-help"><summary>费用估算依据</summary><div>费用按本库历史调用估算，无记录时使用参考值；实际随篇幅、模型与重试变化。升级复用已有内容。</div></details>`;
       root.querySelectorAll('[data-depth]').forEach(b => b.addEventListener('click', () => {this.value = union(data.current, data.presets.find(p=>p.id === b.dataset.depth).profile); this.render();}));
       root.querySelector('[data-extract]').addEventListener('change', event => {
         this.value.extract = event.target.value;
@@ -67,6 +90,7 @@
       const match = this.data.presets.find(p=>equal(p.profile,this.value));
       this.root.querySelector('[data-depth-label]').textContent = match?.label || '自定义';
       this.root.querySelectorAll('[data-depth]').forEach(b=>{const on = b.dataset.depth === match?.id; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on));});
+      this.root.querySelectorAll('[data-matrix-depth]').forEach(cell=>cell.classList.toggle('on',cell.dataset.matrixDepth === match?.id));
       this.root.querySelector('[data-extract]').value = this.value.extract;
       this.root.querySelectorAll('[data-option]').forEach(b=>{b.checked = this.value[b.dataset.option]; b.disabled = this.data.current[b.dataset.option];});
       this.root.querySelectorAll('[data-extract] option').forEach(o=>o.disabled = scopes.indexOf(o.value) < scopes.indexOf(this.data.current.extract));
@@ -76,7 +100,7 @@
       });
       const p = union(this.data.current, this.value);
       const impact = !p.classify ? '未启用分类：不会进入分类图与动机脉络。' : !p.motivation ? '未启用动机：不会进入动机脉络。' : '可进入分类图与动机脉络，实际以已完成内容为准。';
-      this.root.querySelector('.processing-impact').textContent = `${costText(this.estimate())} · ${impact}`;
+      this.root.querySelector('.processing-impact').innerHTML = `<strong>${costText(this.estimate())}</strong><span>${impact}</span>`;
       this.root.dispatchEvent(new CustomEvent('profilechange', {bubbles:true}));
     }
   }
