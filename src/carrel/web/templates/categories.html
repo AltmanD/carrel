@@ -8,8 +8,8 @@
 <header class="page-head"><div><h1>分类管理</h1><p class="page-meta">{{ tree|length }} 个研究方向</p></div><a class="btn" href="#new-category">{{ icon('plus') }}新增分类</a></header>
 <div class="tree">
   {% for top in tree %}
-  <section class="branch">
-    <div class="branch-heading"><h2>{{ icon('folder-open') }}<a href="/?discipline={{ top.path|urlencode }}">{{ top.label }}</a></h2><span class="count">{{ top.count }} 篇</span>{{ edit_category(top.path) }}</div>
+  <details class="branch">
+    <summary class="branch-heading"><h2>{{ icon('folder') }}<span>{{ top.label }}</span></h2><a class="count" href="/?discipline={{ top.path|urlencode }}" aria-label="查看{{ top.label }}的论文" title="查看论文">{{ top.count }} 篇</a>{{ edit_category(top.path) }}{{ icon('chevron-right', 'branch-chevron') }}</summary>
     <div class="leaves">
       {% for leaf in top.children %}
       <div class="category-group">
@@ -17,7 +17,7 @@
       </div>
       {% else %}<span class="dim small-text">暂无具体主题</span>{% endfor %}
     </div>
-  </section>
+  </details>
   {% else %}<div class="empty">{{ icon('folder-open') }}<h2>还没有已归类的论文</h2><a class="btn primary" href="/import">{{ icon('plus') }}导入论文</a></div>{% endfor %}
 </div>
 <section class="cat-add-panel" id="new-category">

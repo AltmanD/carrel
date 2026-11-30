@@ -63,6 +63,26 @@ def test_graph_visible_navigation_location_and_responsive_layout(config, db, mon
             assert page.locator('[data-graph-canvas]').bounding_box()['y'] < 330
             assert page.locator('[name=q], [data-cards], [data-facets]').count() == 0
             assert not any('elk.bundled' in url for url in requests)
+            # Expansion and collapse preserve the active scope, including browser history.
+            scope = page.locator('[data-scope-title]').inner_text()
+            assert not page.locator('[data-collapse]').is_visible()
+            page.locator('[data-more]').click()
+            settled()
+            assert page.locator('.graph-node').count() == 30
+            assert not page.locator('[data-more]').is_visible()
+            assert page.locator('[data-collapse]').is_visible()
+            assert page.locator('[data-collapse]').bounding_box()['y'] < page.locator('[data-graph-canvas]').bounding_box()['y']
+            page.locator('[data-collapse]').click()
+            settled()
+            assert page.locator('.graph-node').count() == 24
+            assert page.locator('[data-scope-title]').inner_text() == scope
+            assert not page.locator('[data-collapse]').is_visible()
+            page.go_back()
+            settled()
+            assert page.locator('.graph-node').count() == 30
+            page.go_forward()
+            settled()
+            assert page.locator('.graph-node').count() == 24
             original = page.evaluate("[...CarrelGraph.last.nodes.keys()]")
             geometry = page.evaluate("[...CarrelGraph.last.nodes.values()].map(n=>[n.id,n.x,n.y])")
             viewport = page.evaluate('({...CarrelGraph.last.transform})')
@@ -176,6 +196,7 @@ def test_graph_visible_navigation_location_and_responsive_layout(config, db, mon
                 page.goto(base + '/relations?view=tree&mode=overview')
                 settled()
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
+                assert page.locator('[data-directions]').evaluate('el => el.scrollWidth <= el.clientWidth')
                 assert page.locator('[data-graph-canvas]').bounding_box()['y'] < 440
                 page.screenshot(path=str(tmp_path / f'relations-mobile-{theme}.png'), full_page=True)
             assert not errors, errors

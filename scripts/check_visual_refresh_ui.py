@@ -228,6 +228,17 @@ def check_library(page, base, pid):
     expect(page.locator("#facet-collection")).to_be_visible()
     page.goto(base + "/?sort=citations")
     audit(page)
+    page.goto(base + "/categories")
+    expect(page.locator(".branch[open]")).to_have_count(0)
+    branch = page.locator(".branch").first
+    branch.locator("summary h2").click()
+    expect(branch.locator(".leaves")).to_be_visible()
+    branch.locator("summary [data-edit-taxonomy]").click()
+    expect(page.locator("#taxonomy-dialog")).to_be_visible()
+    page.locator("#taxonomy-dialog [data-close-dialog]").first.click()
+    branch.locator("summary").focus()
+    page.keyboard.press("Enter")
+    expect(branch.locator(".leaves")).to_be_hidden()
     # Title edits and tag undo preserve their existing contracts.
     page.goto(base + f"/papers/{pid}")
     page.locator(".title-editor > summary").click()
@@ -378,12 +389,26 @@ def check(base, output, pid):
                     )
                     if name in ("settings", "import"):
                         expect(page.locator("[data-depth-label]")).not_to_have_text("")
+                        expect(
+                            page.locator(".processing-matrix tbody tr")
+                        ).to_have_count(3)
+                        assert (
+                            abs(
+                                page.locator(".matrix-axis").bounding_box()["width"]
+                                - page.locator(
+                                    ".processing-matrix tbody th"
+                                ).first.bounding_box()["width"]
+                            )
+                            < 1
+                        )
                         if name == "import":
                             assert (
                                 page.locator("#paper-input").bounding_box()["y"]
                                 < page.locator("#import-processing").bounding_box()["y"]
                             )
                             expect(page.locator(".import-sources")).to_be_visible()
+                    if name == "categories":
+                        expect(page.locator(".branch[open]")).to_have_count(0)
                     if name == "run":
                         expect(page.locator(".trace")).to_have_count(3)
                     if name == "collections":

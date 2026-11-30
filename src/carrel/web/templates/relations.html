@@ -19,7 +19,7 @@
     </div>
     <nav class="explorer-subdirections" data-subdirections aria-label="细分研究方向" hidden></nav>
     <div class="explorer-workspace-head">
-      <div class="explorer-scope-caption"><button type="button" class="btn tiny" data-back hidden aria-label="返回上个图谱">← 返回</button><strong data-scope-title>研究方向</strong><span class="explorer-count" data-summary></span></div>
+      <div class="explorer-scope-caption"><button type="button" class="btn tiny" data-back hidden aria-label="返回上个图谱">← 返回</button><strong data-scope-title>研究方向</strong><span class="explorer-count" data-summary></span><button type="button" class="btn tiny" data-more hidden>展开更多</button><button type="button" class="btn tiny" data-collapse hidden>收起</button></div>
       <div class="explorer-locate">
         <form data-locate-form role="search"><span aria-hidden="true">⌖</span><input type="search" data-locate-input aria-label="定位论文" placeholder="定位论文 · 方法名或标题" autocomplete="off" aria-controls="explorer-locate-results" aria-expanded="false"><button type="submit" class="btn tiny">定位</button></form>
         <div class="explorer-locate-results" id="explorer-locate-results" data-locate-results hidden></div>
@@ -40,7 +40,7 @@
       <details class="graph-nodes"><summary>节点列表（<span data-graph-node-total>0</span>）</summary><div data-graph-node-list></div></details>
     </div>
     <footer class="explorer-footer">
-      <div><button type="button" class="btn tiny" data-more hidden>展开更多</button><span data-boundary></span></div>
+      <span data-boundary></span>
       <details class="explorer-options"><summary>图谱选项</summary><div class="explorer-options-body">
         <label data-neighbor-control hidden>相关论文<select data-neighbor-limit><option value="5">最多 5 篇</option><option value="10">最多 10 篇</option><option value="20">最多 20 篇</option></select></label>
         <span data-group-edges><label><input type="checkbox" data-cites>引用连线</label><label>连线上限<select data-edge-limit><option value="40">40 条</option><option value="80">80 条</option><option value="160">160 条</option></select></label></span>

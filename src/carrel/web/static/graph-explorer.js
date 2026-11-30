@@ -190,7 +190,11 @@
     renderer.applyEdgeVisibility();
     const saved=views.get(activeURL); if(saved) { renderer.transform={...saved}; renderer.applyTransform(); }
     const remaining=Math.max(0,(data.total||0)-Number(params.get('offset')||0)-(data.shown||0));
-    $('[data-more]').hidden=overview||!remaining||params.get('mode')==='neighbors'; $('[data-more]').textContent='展开更多（'+remaining+' 篇）';
+    const expandable = !overview && params.get('mode') !== 'neighbors';
+    const expanded = Number(params.get('limit') || defaultLimit()) > defaultLimit() || Number(params.get('offset') || 0) > 0;
+    $('[data-more]').hidden = !expandable || !remaining;
+    $('[data-more]').textContent = '展开更多（' + remaining + ' 篇）';
+    $('[data-collapse]').hidden = !expandable || !expanded;
     $('[data-boundary]').innerHTML=(data.boundary?.length?'<button class="btn tiny" type="button" data-show-context>补充 '+data.boundary.length+' 篇前驱</button>':'');
     $('[data-legend]').innerHTML=overview?'<span>'+(tree?'点击主线展开':'点击方向展开')+'</span>':tree?'<span class="explorer-legend-line"></span><span>前驱 → 改进 / 扩展</span>':'<span>按研究方向分区</span>'+(params.get('include_cites')==='1'?'<span class="explorer-legend-line"></span><span>引用 → 被引用</span>':'');
     renderMessage();
@@ -306,6 +310,7 @@
   $('[data-collection-scope]').onchange=e=>{autoScope=true;navigate({collection:e.target.value},true);};
   $('[data-back]').onclick=()=>{if(returnState){const previous=returnState;returnState=null;params=previous;navigate({});}else navigate({},true);};
   $('[data-more]').onclick=()=>{const limit=Number(params.get('limit')||defaultLimit());navigate(limit>=200?{offset:Number(params.get('offset')||0)+200,limit:defaultLimit()}:{limit:Math.min(200,limit+defaultLimit())});};
+  $('[data-collapse]').onclick=()=>navigate({limit:defaultLimit(),offset:''});
   $('[data-neighbor-limit]').onchange=e=>navigate({limit:e.target.value});
   $('[data-cites]').onchange=e=>navigate({include_cites:e.target.checked?'1':'0'});
   $('[data-similar]').onchange=e=>navigate({include_similar:e.target.checked?'1':'0'});

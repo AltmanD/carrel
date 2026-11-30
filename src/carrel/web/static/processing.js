@@ -11,8 +11,9 @@
     ['motivation', '研究动机', '用于研究脉络，需要关键章节笔记'],
     ['relations', '引用与相似论文', '不消耗模型 token；查询文献服务需要时间'],
   ];
-  const matrixRows = [['extract', '笔记'], ['translate', '翻译'], ['classify', '分类'],
-    ['assess', '评估'], ['motivation', '动机'], ['relations', '关系']];
+  // These four capabilities have identical preset coverage; advanced flags stay independent.
+  const matrixRows = [['extract', '笔记'], ['translate', '翻译'],
+    ['classify', '分类 / 评估 / 动机 / 关系']];
 
   function capabilityCell(preset, key) {
     const included = preset.profile[key];
@@ -45,6 +46,7 @@
         <div class="processing-presets" role="group" aria-label="处理深度"><span class="matrix-axis" aria-hidden="true">档位</span>${data.presets.map(p => `<button type="button" data-depth="${p.id}"><strong>${e(p.label)}</strong></button>`).join('')}</div>
         <table class="processing-matrix">
           <caption class="sr-only">处理档位能力对比</caption>
+          <colgroup><col><col span="4"></colgroup>
           <thead class="sr-only"><tr><th scope="col">能力</th>${data.presets.map(p => `<th scope="col">${e(p.label)}</th>`).join('')}</tr></thead>
           <tbody>${matrixRows.map(([key, label]) => `<tr><th scope="row">${label}</th>${data.presets.map(p => capabilityCell(p, key)).join('')}</tr>`).join('')}</tbody>
         </table>
