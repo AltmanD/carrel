@@ -1,5 +1,7 @@
 # Carrel · 把论文读成研究脉络
 
+**English** — Carrel turns a folder of papers into citation & research-motivation graphs: a paper-relationship view (who cites whom, which works are similar) and a research-lineage view (what prior work left open, which follow-ups addressed it). Local-first, Python 3.11+, Chinese translation with page-level PDF cross-referencing. [English summary → llms.txt](llms.txt)
+
 导入一组论文，Carrel 会自动生成两张图。**论文关系图**展示谁引用了谁、哪些工作相似。沿着**研究动机脉络图**，你能看到前作留下了什么问题，以及后续论文为解决它提出了哪些改进。
 
 ![同样五篇示例论文的两种视图：关系图显示引用与相似连线，动机脉络图从段落检索分出上下文窗口和页码定位两条路径；点击节点可看递进依据。](docs/images/paper-graphs.gif)

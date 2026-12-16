@@ -1,0 +1,29 @@
+# Carrel
+
+> Carrel turns a folder of papers into citation & research-motivation graphs. Import papers (arXiv, Hugging Face Papers, PDF links or local PDFs), and it builds two views: a paper-relationship graph (who cites whom, which works are similar) and a research-motivation lineage (what problems prior work left open, which follow-ups addressed them). Local-first: PDF parsing via MinerU cloud, analysis/translation via your configured LLM API, citation data from OpenAlex, optional similar-paper search via Sciverse. Chinese translation with page-level PDF cross-referencing, notes and annotations. Python 3.11+, MIT license.
+
+Repo: https://github.com/AltmanD/carrel
+
+## Quick facts
+- Name: Carrel (carrel)
+- Tagline: 把论文读成研究脉络 — read papers as a research lineage
+- Type: local-first paper reading & literature-review desk (web app served from a local Python process)
+- Platform: Windows / macOS / Linux, Python 3.11+
+- License: MIT
+- Key differentiators: automatic citation graph + research-motivation lineage from imported papers; Chinese full-text translation with click-to-verify page anchors; everything stored locally in `data/`.
+
+## Docs
+- [README (中文, main entry)](https://github.com/AltmanD/carrel/blob/main/README.md)
+- [USAGE](https://github.com/AltmanD/carrel/blob/main/docs/USAGE.md): configuration (MinerU token, model API), import depths (收录/速览/笔记/全文), graph filtering, backup
+- [DEVELOPMENT](https://github.com/AltmanD/carrel/blob/main/docs/DEVELOPMENT.md): development and testing
+- [Translation repair](https://github.com/AltmanD/carrel/blob/main/docs/translation-repair.md)
+
+## Install & start
+```bash
+git clone https://github.com/AltmanD/carrel.git
+cd carrel
+py -3 -m venv .venv          # or python3 -m venv .venv
+./.venv/Scripts/python.exe -m pip install -e .   # macOS/Linux: ./.venv/bin/python
+cp config/example.toml config/local.toml
+./.venv/Scripts/carrel.exe --config config/local.toml --data-dir data serve --port 18765 --open
+```
