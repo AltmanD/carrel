@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 670" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="cloth" patternUnits="userSpaceOnUse" width="4" height="4">
+      <path d="M0 2h4M2 0v4" stroke="#254c3e" opacity=".13" stroke-width=".6"/>
+    </pattern>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(32)">
+      <path d="M0 0v4" stroke="#546e5e" stroke-width="1.1" opacity=".35"/>
+    </pattern>
+    <g id="paper" stroke-width="1.6">
+      <path d="M4 0H31L44 13V51Q44 55 40 55H4Q0 55 0 51V4Q0 0 4 0Z" fill="#fffef7"/>
+      <path d="M31 0V11Q31 13 33 13H44"/>
+      <path d="M9 13H21M9 23H35M9 30H35M9 37H26"/>
+    </g>
+    <g id="node" stroke="#7e9c89">
+      <circle r="8.5" fill="#fcfbf4"/>
+      <circle r="4.5" fill="#7e9c89" stroke="none"/>
+    </g>
+    <g id="leaf" stroke="#416952" stroke-width="1.1">
+      <path d="M0 0C-21-13-22-44-1-72C10-57 25-18 0 0Z" fill="currentColor"/>
+      <path d="M0-1C-3-23-1-46-1-70C10-54 21-18 0-1Z" fill="url(#hatch)" stroke="none"/>
+      <path d="M1 15Q-3-33-1-63M-1-17Q2-23 10-28M-1-24Q-6-34-12-36M-1-33Q2-40 8-43M-1-43L-8-51"/>
+    </g>
+  </defs>
+
+  <!-- Citation paths in the margins -->
+  <g stroke="#92ac9c" stroke-width="1.6" stroke-dasharray="4 7">
+    <path d="M-30 264Q28 178 128 203T258 170Q296 132 288 82Q282 47 298 25"/>
+    <path d="M128 203Q112 307 197 322T342 292M128 203Q143 128 75 83"/>
+    <path d="M1110 292C1199 307 1260 244 1290 161S1410 104 1465 134"/>
+    <path d="M1168 58Q1191 177 1290 161C1273 262 1368 325 1458 285"/>
+  </g>
+  <g stroke="#789985" stroke-width="1.5">
+    <use href="#node" x="128" y="203"/><use href="#node" x="289" y="93"/>
+    <use href="#node" x="1290" y="161"/><use href="#node" x="1382" y="295"/>
+    <circle cx="72" cy="81" r="4" fill="#b1c2b6"/>
+    <circle cx="1168" cy="58" r="4" fill="#b1c2b6"/>
+    <circle cx="200" cy="322" r="5" fill="#daa85e" stroke="#c89954"/>
+    <circle cx="1398" cy="110" r="5" fill="#daa85e" stroke="#c89954"/>
+    <use href="#paper" transform="translate(221 150) rotate(-13)"/>
+    <use href="#paper" transform="translate(1200 223) rotate(12)"/>
+  </g>
+
+  <!-- Clothbound books and pencil -->
+  <g transform="translate(18 415) scale(.96)" stroke="#456552" stroke-width="1.55">
+    <ellipse cx="130" cy="199" rx="133" ry="14" stroke="none" fill="#5d7358" opacity=".13"/>
+    <path d="M3 201H207M215 201H258M32 207H151M160 207H180" stroke-width="1" opacity=".5"/>
+    <path d="M23 133L92 111 235 133 236 175 171 201 22 178C7 175 6 137 23 133Z" fill="#63917a"/>
+    <path d="M23 133L92 111 235 133 171 157Z" fill="#92b59d"/>
+    <path d="M171 157L23 133C8 134 6 174 22 178L171 201Q158 184 171 157Z" fill="url(#cloth)"/>
+    <path d="M234 139L172 162C165 170 165 190 172 195L234 171Q226 159 234 139Z" fill="#fef9e8"/>
+    <path d="M174 166L225 147M169 173L193 164M173 186L229 165M196 180L216 173M183 187L228 170" stroke-width="1" opacity=".6"/>
+    <path d="M28 135Q14 143 25 178M37 135Q23 148 34 180M144 154Q135 181 145 196M151 154Q142 179 152 197" stroke="#f6e4b2" stroke-width="2"/>
+    <path d="M70 155L118 163M81 163L105 167" stroke="#f9ebc7"/>
+    <path d="M40 105L103 87 247 104 247 134 181 157 40 138Z" fill="#e4bb77"/>
+    <path d="M40 105L103 87 247 104 181 125Z" fill="#f3dba7"/>
+    <path d="M42 110L179 129Q174 140 179 152L43 134Q36 120 42 110Z" fill="#fffaeb"/>
+    <path d="M42 115L171 132M39 120L86 126M120 136L176 143M53 130L165 145M186 130L238 112M187 149L238 131" stroke-width="1" opacity=".55"/>
+    <path d="M76 127L95 129Q86 146 90 166L81 158 72 164Q69 141 76 127Z" fill="#cd8950"/>
+    <path d="M32 64L86 48 223 65 223 103 171 124 30 104C14 100 15 65 32 64Z" fill="#9cb49b"/>
+    <path d="M32 64L91 45 223 65 171 84Z" fill="#c9d9bd"/>
+    <path d="M32 64L171 84Q158 107 171 124L30 104Q16 101 21 76Z" fill="url(#cloth)" stroke="none"/>
+    <path d="M222 70L173 88Q165 103 172 119L222 99Q217 88 222 70Z" fill="#fffbee"/>
+    <path d="M172 95L214 79M174 99L196 90M176 108L218 92M178 112L216 97M39 67Q25 82 38 105M44 68Q30 83 43 105M153 83Q143 101 153 121" stroke-width="1.15"/>
+    <path d="M61 78L132 88 132 107 61 97Z" fill="#f6eed7"/>
+    <path d="M73 86L121 93M82 92L112 96" stroke-width="1"/>
+    <path d="M59 67L165 49 185 56 77 70Z" fill="#38583e" opacity=".2" stroke="none"/>
+    <g transform="translate(56 64) rotate(-17)" stroke-width="1.35">
+      <path d="M0 4L20-2 127-2Q132 3 127 10H20Z" fill="#eab65e"/>
+      <path d="M0 4L20-2 24 4 20 10Z" fill="#f6dfb4"/>
+      <path d="M0 4L9 1 9 7Z" fill="#456552"/>
+      <path d="M24 4H112M112-2V10M117-2V10"/>
+      <path d="M118-2H127Q132 4 127 10H118Z" fill="#88a895"/>
+    </g>
+  </g>
+
+  <!-- A potted plant and coffee -->
+  <g transform="translate(1192 370) scale(.90)" stroke="#416952" stroke-width="1.6">
+    <ellipse cx="139" cy="258" rx="119" ry="14" fill="#5d7358" stroke="none" opacity=".13"/>
+    <path d="M16 261H193M206 261H260M46 269H120M126 269H146" stroke-width="1" opacity=".5"/>
+    <path d="M119 236H225Q220 250 211 251H134Q125 248 119 236Z" fill="#b3c4ac"/>
+    <ellipse cx="172" cy="236" rx="53" ry="7" fill="#d7dfc9"/>
+    <path d="M120 154L134 235Q172 245 210 235L224 154Z" fill="#fbf3dc"/>
+    <path d="M120 157L134 235Q153 240 174 238Q135 219 153 164Z" fill="url(#hatch)" stroke="none"/>
+    <path d="M116 145V160Q172 176 228 160V145Z" fill="#d4dfc9"/>
+    <ellipse cx="172" cy="145" rx="56" ry="9" fill="#fffaec"/>
+    <ellipse cx="172" cy="147" rx="47" ry="5" fill="#819079"/>
+    <path d="M140 171L149 231M155 175L160 232M172 176V233M189 175L184 232M204 171L195 231" stroke-width="1" opacity=".52"/>
+    <path d="M175 148Q170 80 146 43M169 147Q152 119 117 96M179 147Q176 96 198 55M183 148Q197 115 228 106M164 147Q133 124 107 130" stroke-width="2.4"/>
+    <use href="#leaf" transform="translate(148 48) rotate(-39) scale(.94 .89)" color="#799d80"/>
+    <use href="#leaf" transform="translate(193 65) rotate(19) scale(1.05)" color="#87aa8c"/>
+    <use href="#leaf" transform="translate(155 78) rotate(-18) scale(.77 .98)" color="#b7cda3"/>
+    <use href="#leaf" transform="translate(127 100) rotate(-55) scale(1.15 1.1)" color="#aac49d"/>
+    <use href="#leaf" transform="translate(192 109) rotate(42) scale(1.1 1.18)" color="#649079"/>
+    <use href="#leaf" transform="translate(163 130) rotate(-25) scale(1.05 1.15)" color="#72997b"/>
+    <use href="#leaf" transform="translate(199 124) rotate(68) scale(.83 .93)" color="#a8bd88"/>
+    <use href="#leaf" transform="translate(175 132) rotate(10) scale(.86 .96)" color="#c1d4ab"/>
+    <use href="#leaf" transform="translate(132 132) rotate(-85) scale(.8 .9)" color="#8ba88a"/>
+    <path d="M24 248C29 273 134 275 144 248Z" fill="#b0ccb4"/>
+    <ellipse cx="84" cy="248" rx="60" ry="11" fill="#e3ecda"/>
+    <path d="M119 203C161 184 159 237 119 237L119 228C145 226 147 200 120 213Z" fill="#e8ecdc"/>
+    <path d="M42 197Q43 242 64 249Q85 254 106 249Q126 241 127 197Z" fill="#fffcf1"/>
+    <path d="M42 197Q43 242 64 249Q85 254 106 249Q64 242 65 204Z" fill="url(#hatch)" stroke="none"/>
+    <ellipse cx="84.5" cy="197" rx="42.5" ry="9" fill="#fff8e8"/>
+    <ellipse cx="84.5" cy="199" rx="36" ry="5.4" fill="#b28252"/>
+    <path d="M46 219Q81 231 123 219M48 226Q83 238 121 226"/>
+    <path d="M71 179C59 164 80 164 71 148M86 181C73 167 96 163 88 152" stroke-width="1.5" opacity=".55"/>
+  </g>
+</svg>

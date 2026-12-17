@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>Carrel · 把论文读成研究脉络</title>
+  <meta name="description" content="Carrel 是本地运行的论文阅读台。导入一组论文，自动生成论文关系图与研究动机脉络图，查看连线依据，按中文译文页码回到 PDF 原文。">
+  <link rel="canonical" href="https://altmand.github.io/carrel/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Carrel">
+  <meta property="og:url" content="https://altmand.github.io/carrel/">
+  <meta property="og:title" content="Carrel · 把论文读成研究脉络">
+  <meta property="og:description" content="导入一组论文，自动整理出引用关系图与研究动机脉络图。沿着连线看依据，回到 PDF 核对原文。">
+  <meta property="og:image" content="https://altmand.github.io/carrel/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Carrel 论文阅读台的论文关系图和研究动机脉络图预览">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="./assets/carrel.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./site.js"></script>
+</head>
+<body id="top">
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.58.1.8-.25.8-.56v-2.18c-3.26.7-3.95-1.38-3.95-1.38-.53-1.35-1.3-1.71-1.3-1.71-1.06-.73.08-.72.08-.72 1.18.09 1.8 1.21 1.8 1.21 1.05 1.79 2.75 1.28 3.41.98.11-.76.41-1.28.75-1.58-2.6-.3-5.34-1.3-5.34-5.8 0-1.28.46-2.32 1.21-3.14-.12-.3-.52-1.49.12-3.11 0 0 .99-.32 3.22 1.2a11.2 11.2 0 0 1 5.86 0c2.24-1.52 3.22-1.2 3.22-1.2.64 1.62.24 2.8.12 3.11.75.82 1.21 1.86 1.21 3.14 0 4.5-2.74 5.5-5.35 5.79.42.36.8 1.08.8 2.17v3.22c0 .32.21.67.8.56A11.7 11.7 0 0 0 12 .6Z"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></symbol>
+    <symbol id="still" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+  </svg>
+  <header>
+    <a href="#intro" class="skip">跳到正文</a>
+    <div class="wrap header-row">
+      <a class="brand" href="./" aria-label="Carrel 首页"><img src="./assets/carrel.svg" width="34" height="34" alt="">Carrel</a>
+      <nav aria-label="主导航">
+        <div class="group">
+          <a class="features-link" href="#features">功能介绍</a>
+          <a href="#start">快速上手</a>
+          <a class="install-link" href="#install">本地安装</a>
+          <a href="./demo/">在线演示<svg aria-hidden="true" class="small"><use href="#external"/></svg></a>
+        </div>
+        <a class="repo" href="https://github.com/AltmanD/carrel" aria-label="GitHub 仓库"><svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1 id="intro" tabindex="-1"><span class="name">Carrel</span> <span class="middle-dot">·</span> <span class="tagline">把论文读成<em>研究脉络</em></span></h1>
+      <p class="subtitle">导入一组论文，Carrel 自动整理出<span>引用关系图与研究动机脉络图。</span></p>
+      <div class="actions">
+        <a class="btn primary" href="#start">快速上手<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="btn" href="./demo/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m10 8 6 4-6 4Z" stroke-width="1.5"/></svg>在线演示</a>
+      </div>
+      <figure class="showcase" id="demo-preview">
+        <figcaption>交互演示正在准备中，先看看阅读台的操作录屏。</figcaption>
+        <div class="toolbar" hidden>
+          <div class="group" role="group" aria-label="选择操作录屏">
+            <button aria-pressed="true" aria-controls="graphs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/></svg>论文图谱</button>
+            <button aria-pressed="false" aria-controls="import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6m-8 10v-7m-3 3 3-3 3 3"/></svg>导入论文</button>
+            <button aria-pressed="false" aria-controls="reading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1Zm0 0v15"/></svg>对照阅读</button>
+          </div>
+          <div class="group tools">
+            <button id="motion" aria-label="显示静态图" title="显示静态图"><svg aria-hidden="true"><use href="#still"/></svg></button>
+            <a id="zoom" href="./assets/paper-graphs.gif" target="_blank" rel="noopener" aria-label="在新窗口查看原图" title="在新窗口查看原图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></a>
+          </div>
+        </div>
+        <div class="screen">
+          <picture id="graphs">
+            <source media="(prefers-reduced-motion: reduce)" srcset="./assets/paper-graphs.png">
+            <img src="./assets/paper-graphs.gif" width="1080" height="518" fetchpriority="high" alt="同一组论文的两张图。论文关系图用实线表示引用、虚线表示相似。研究动机脉络图从段落检索分出上下文窗口和页码定位两条改进路径。">
+          </picture>
+          <picture id="import" hidden>
+            <source media="(prefers-reduced-motion: reduce)" srcset="./assets/first-import.png">
+            <img loading="lazy" src="./assets/first-import.gif" width="1080" height="535" alt="在导入论文中粘贴两份 PDF 的路径，选择速览并确认导入，在处理任务中查看进度。">
+          </picture>
+          <picture id="reading" hidden>
+            <source media="(prefers-reduced-motion: reduce)" srcset="./assets/reading-desk.png">
+            <img loading="lazy" src="./assets/reading-desk.gif" width="1080" height="535" alt="阅读台左侧显示 PDF，右侧显示中文译文，点段落旁的页码可以定位到相应的原文。">
+          </picture>
+        </div>
+      </figure>
+    </section>
+
+    <section id="features" class="wrap features" aria-label="功能介绍">
+      <div>
+        <svg class="illustration" viewBox="0 0 64 52" aria-hidden="true">
+          <path d="M6 10v30m0-15h32m0-13v26" stroke-dasharray="3 4"/>
+          <path d="M10 25h19v-15h14M29 25v15h14"/>
+          <rect x="1" y="17" width="19" height="16" rx="3" fill="#c1d7c1"/><rect x="40" y="3" width="21" height="15" rx="3" fill="#fffdf5"/>
+          <rect x="40" y="32" width="21" height="16" rx="3" fill="#f5dfae"/><path d="M7 25h7m32-15h9m-9 30h9"/>
+        </svg>
+        <h2>同一组论文，两张图</h2>
+        <p>论文关系图让你看清谁引用了谁、哪些工作相似。研究动机脉络图串起前作留下的问题和后续的改进。</p>
+      </div>
+      <div>
+        <svg class="illustration" viewBox="0 0 64 52" aria-hidden="true">
+          <path d="M4 7h32v39H4Z" fill="#c1d7c1"/><path d="M10 2h24l8 8v30H10Z" fill="#fffdf5"/><path d="M34 2v9h8M16 12h10m-10 7h17m-17 7h9m-9 7h8"/>
+          <path d="m48 35 11 11-4 4-11-11Z" fill="#e4b775"/><circle cx="39" cy="29" r="13" fill="#fffdf5"/><path d="M32 30h14" stroke="#f6d292" stroke-width="7"/><path d="M32 30h14M38 23h6"/>
+        </svg>
+        <h2>每条连线，都有依据</h2>
+        <p>点开连线一端的论文，就能查看这条关系的依据。想确认作者的原意，选「打开论文」，回到 PDF 核对原文。</p>
+      </div>
+      <div>
+        <svg class="illustration" viewBox="0 0 64 52" aria-hidden="true">
+          <path d="M2 10h59v34H36l-4 3-4-3H2Z" fill="#c1d7c1"/>
+          <path d="M32 10C24 5 16 4 6 5v34c11-1 18 0 26 4 8-4 15-5 25-4V5c-10-1-18 0-25 5Zm0 0v33" fill="#fffdf5"/>
+          <path d="M13 16q7 0 12 2m-12 5q7 0 12 2m-12 5q7 0 12 2m14-7q5-2 12-2m-12 9q5-2 12-2"/>
+          <path d="M43 6v13l4-3 4 2V5Z" fill="#f0ca85"/>
+        </svg>
+        <h2>本地阅读，译文带页码</h2>
+        <p>阅读台在本机运行，论文和笔记保存在本地。选「全文」后，点击中文译文旁的页码就能定位到对应的 PDF 页面。</p>
+      </div>
+    </section>
+
+    <div class="setup">
+      <div class="wrap columns">
+        <section id="start">
+          <h2>三步上手</h2>
+          <ol>
+            <li><h3>导入论文</h3><p>挑几篇讨论同一问题的论文。在「导入论文」中，每行粘贴一个论文链接或本机 PDF 路径。</p></li>
+            <li><h3>选「速览」</h3><p>在处理深度中选择「速览」，点「开始导入」，核对条目后确认导入。</p></li>
+            <li><h3>看两张图</h3><p>处理完成后打开「论文关系」，在「关系图」和「脉络图」间切换，查看引用和研究动机。</p></li>
+          </ol>
+        </section>
+        <section id="install">
+          <h2>安装并启动</h2>
+          <p>准备好 <strong>Python 3.11+</strong> 和 <strong>Git</strong>，按系统选择命令。</p>
+          <div class="terminal">
+            <div class="toolbar" hidden>
+              <div class="group" role="group" aria-label="选择系统">
+                <button aria-pressed="true" aria-controls="windows">Windows</button>
+                <button aria-pressed="false" aria-controls="unix">macOS / Linux</button>
+              </div>
+              <button id="copy-code"><svg aria-hidden="true"><use href="#copy"/></svg><span role="status">复制</span></button>
+            </div>
+            <div id="windows">
+              <h3>Windows · PowerShell</h3>
+              <pre><code><span>git clone https://github.com/AltmanD/carrel.git</span>
+<span>cd carrel</span>
+<span>py -3 -m venv .venv</span>
+<span>./.venv/Scripts/python.exe -m pip install -e .</span>
+<span>if (!(Test-Path config/local.toml)) { Copy-Item config/example.toml config/local.toml }</span>
+<span>./.venv/Scripts/carrel.exe --config config/local.toml --data-dir data serve --port 18765 --open</span></code></pre>
+            </div>
+            <div id="unix">
+              <h3>macOS / Linux · 终端</h3>
+              <pre><code><span>git clone https://github.com/AltmanD/carrel.git</span>
+<span>cd carrel</span>
+<span>python3 -m venv .venv</span>
+<span>./.venv/bin/python -m pip install -e .</span>
+<span>test -f config/local.toml || cp config/example.toml config/local.toml</span>
+<span>./.venv/bin/carrel --config config/local.toml --data-dir data serve --port 18765 --open</span></code></pre>
+            </div>
+          </div>
+          <p class="note">首次分析前，在 <code>config/local.toml</code> 填好 MinerU Token 和模型 API 配置，再重启阅读台。PDF 解析使用 MinerU 云服务，分析与翻译使用你配置的模型服务。</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap">
+    <span>Carrel · MIT 许可证</span>
+    <div class="group">
+      <a href="https://github.com/AltmanD/carrel"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+      <a href="#top">回到顶部<svg aria-hidden="true" class="up"><use href="#arrow"/></svg></a>
+    </div>
+  </footer>
+</body>
+</html>

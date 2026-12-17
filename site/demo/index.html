@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1">
+  <meta name="robots" content="noindex">
+  <title>论文关系 · Carrel 在线演示</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/carrel.svg">
+  <link rel="stylesheet" href="./demo.css">
+  <script defer src="./data.js"></script>
+  <script defer src="./demo.js"></script>
+</head>
+<body>
+  <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="jump" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="library" viewBox="0 0 24 24"><path d="M4 4v16M9 4v16m4-15 4-1 4 15-4 1zM4 8h5M4 17h5"/></symbol>
+    <symbol id="network" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="10" r="3"/><circle cx="8" cy="19" r="3"/><path d="m9 7 6 2m1 3-6 5M7 16 6 9"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><rect x="3" y="9.5" width="5" height="5" rx="1.5"/><rect x="16" y="3" width="5" height="5" rx="1.5"/><rect x="16" y="16" width="5" height="5" rx="1.5"/><path d="M8 12h4m4-6.5h-2q-2 0-2 2v9q0 2 2 2h2"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M5 4q0-2 2-2h7l5 5v13q0 2-2 2H7q-2 0-2-2zM14 2v6h5M9 12h6m-6 4h5"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 4.5v14C6 18 9 18 12 20c3-2 6-2 10-1.5v-14C18 4 15 4 12 6v14"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M10 13a4.8 4.8 0 0 0 7.2.7l3-3a4.9 4.9 0 1 0-7-7l-1.7 1.7M14 11a4.8 4.8 0 0 0-7.2-.7l-3 3a4.9 4.9 0 1 0 7 7l1.7-1.7"/></symbol>
+    <symbol id="pointer" viewBox="0 0 24 24"><path d="m8 8 13 5-6 2-2 6zM4 4l1 1M9 2v2M2 9h2m9-4 1-1M4 14l1-1"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="fit-icon" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><rect x="8" y="9" width="8" height="6" rx="1"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M3 6h1m-1 6h1m-1 6h1"/></symbol>
+    <symbol id="translate" viewBox="0 0 24 24"><path d="M3 5h12m-6-3v3m4 0Q10 14 3 16m3-7 5 5m0 7 5-12 5 12m-8-4h6"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+
+    <!-- Small paper studies, drawn in the cover illustration's ink and wash palette. -->
+    <g id="leaf">
+      <path d="M12 7h25l10 10v35q0 3-3 3H12q-3 0-3-3V10q0-3 3-3Z" fill="#fffef6"/>
+      <path d="M37 7v8q0 2 2 2h8" fill="var(--wash)"/>
+      <path d="M16 17h14" stroke-width="3.3"/>
+    </g>
+    <symbol id="art-passage" viewBox="0 0 64 64">
+      <path d="m15 11 39 4-5 45-39-5Z" fill="var(--wash)"/>
+      <g transform="rotate(-6 30 32)"><use href="#leaf"/>
+        <path d="M15 24h25m-25 5h20M15 45h23M15 49h12"/>
+        <rect x="14" y="34" width="27" height="7" rx="1" fill="#edc77e" stroke="none"/><path d="M16 37.5h22"/>
+      </g>
+    </symbol>
+    <symbol id="art-window" viewBox="0 0 64 64">
+      <rect x="5" y="12" width="40" height="46" rx="3" fill="var(--wash)" transform="rotate(-8 25 35)"/>
+      <g transform="translate(7 -1) rotate(4 30 32)"><use href="#leaf"/>
+        <path d="M16 24h22m-22 5h16m-16 16h23m-23 5h12" opacity=".72"/>
+        <rect x="5" y="32" width="46" height="9" rx="1" fill="var(--wash)" stroke="none"/>
+        <path d="M10 31H5v11h5m36 0h5V31h-5m-30 5.5h23" stroke-width="2.2"/>
+      </g>
+    </symbol>
+    <symbol id="art-page" viewBox="0 0 64 64">
+      <g transform="rotate(-6 30 32)"><use href="#leaf"/>
+        <path d="M16 24h23m-23 5h23m-23 5h16m-16 5h19M16 46h8"/>
+        <path d="M25 7h9v16l-4.5-3-4.5 3Z" fill="var(--wash)"/>
+      </g>
+      <path d="M57 41q0 8-12 19-12-11-12-19a12 12 0 0 1 24 0Z" fill="var(--wash)"/><circle cx="45" cy="41" r="4.5" fill="#fffef6"/>
+    </symbol>
+    <symbol id="art-align" viewBox="0 0 64 64">
+      <g transform="rotate(-5 30 32)"><use href="#leaf"/>
+        <path d="M16 25h23m-23 5h18m-18 13h9m-9 5h7"/>
+        <path d="M16 36h21" stroke="#e7bc6e" stroke-width="5"/>
+      </g>
+      <path d="m48 47 10 10" stroke-width="6"/><path d="m48 47 10 10" stroke="#d6af69" stroke-width="2.5"/>
+      <circle cx="40" cy="39" r="13" fill="var(--wash)" stroke-width="2.5"/><path d="m34 39 4 4 8-9" stroke-width="3"/>
+    </symbol>
+    <symbol id="art-across" viewBox="0 0 64 64">
+      <path d="M5 9h27l5 6v34H5Z" fill="var(--wash)" transform="rotate(-9 20 30)"/>
+      <g transform="translate(12 1) rotate(6 30 32)"><use href="#leaf"/>
+        <path d="M16 25h23m-23 5h18m-15 8h20m-18 5h16"/>
+      </g>
+      <g transform="rotate(-38 18 44)"><path d="M15 38h-5a6 6 0 0 0 0 12h5m6 0h5a6 6 0 0 0 0-12h-5m-9 6h12" stroke="#fffef6" stroke-width="6"/><path d="M15 38h-5a6 6 0 0 0 0 12h5m6 0h5a6 6 0 0 0 0-12h-5m-9 6h12" stroke-width="3.2"/></g>
+    </symbol>
+  </svg>
+
+  <header class="site-head">
+    <div class="wrap bar">
+      <div class="brand"><img src="../assets/carrel.svg" alt="" width="34" height="34">Carrel<span>在线演示</span></div>
+      <span class="sample"><svg aria-hidden="true"><use href="#database"/></svg>内置示例数据</span>
+      <a href="../index.html" class="home"><svg aria-hidden="true"><use href="#arrow"/></svg>返回介绍页</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>请启用 JavaScript 查看内置论文示例。</noscript>
+    <section id="relations" data-view="graph" aria-label="论文关系">
+      <div class="view-head">
+        <h1>论文关系</h1>
+        <div class="collection"><svg aria-hidden="true"><use href="#library"/></svg>长文档检索<span id="counts"></span></div>
+        <div class="switch" role="group" aria-label="图谱视图">
+          <button data-view="graph" aria-pressed="true"><svg aria-hidden="true"><use href="#network"/></svg>关系图</button>
+          <button data-view="tree" aria-pressed="false"><svg aria-hidden="true"><use href="#branch"/></svg>脉络图</button>
+        </div>
+      </div>
+      <div class="workspace panel">
+        <div class="canvas" id="canvas">
+          <div class="legend" id="legend"></div>
+          <div class="viewport" id="viewport" role="region" aria-label="论文图谱">
+            <div class="field" id="field">
+              <svg id="links" aria-label="论文连线"></svg>
+              <div id="nodes"></div>
+            </div>
+          </div>
+          <div class="canvas-tools">
+            <span class="hint"><svg aria-hidden="true"><use href="#pointer"/></svg>点选论文看详情，点击连线看依据</span>
+            <div class="zoom" role="group" aria-label="图谱缩放">
+              <button id="out" aria-label="缩小"><svg aria-hidden="true"><use href="#minus"/></svg></button>
+              <output id="scale">100%</output>
+              <button id="in" aria-label="放大"><svg aria-hidden="true"><use href="#plus"/></svg></button>
+              <button id="fit" aria-label="适应画布" title="适应画布"><svg aria-hidden="true"><use href="#fit-icon"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <aside id="detail" aria-label="论文与关系详情" aria-live="polite"></aside>
+      </div>
+    </section>
+    <section id="reader" aria-label="论文阅读台" hidden>
+      <div class="reader-head">
+        <a href="#relations" id="back"><svg aria-hidden="true"><use href="#arrow"/></svg>返回论文关系</a>
+        <h1 id="paper-name" tabindex="-1"></h1>
+      </div>
+      <div class="desk" data-tab="overview">
+        <div class="tabs" role="group" aria-label="阅读内容">
+          <button data-tab="overview"><svg aria-hidden="true"><use href="#list"/></svg>中文速览</button>
+          <button data-tab="translation"><svg aria-hidden="true"><use href="#translate"/></svg>中文译文</button>
+          <button data-tab="source"><svg aria-hidden="true"><use href="#file"/></svg>示例原文</button>
+        </div>
+        <section class="source" aria-label="示例原文">
+          <div class="page-tools">
+            <strong><svg aria-hidden="true"><use href="#file"/></svg>示例原文</strong>
+            <button id="prev" aria-label="上一页"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+            <output id="page-number"></output>
+            <button id="next" aria-label="下一页"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+          </div>
+          <div class="paper-bed"><article id="sheet" tabindex="-1" lang="en"></article></div>
+        </section>
+        <div id="chinese">
+          <article id="overview"></article>
+          <article id="translation" hidden></article>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
