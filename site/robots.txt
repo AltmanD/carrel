@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /carrel/
+
+Sitemap: https://altmand.github.io/carrel/sitemap.xml
